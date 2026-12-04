@@ -3,14 +3,14 @@
 เว็บแอปพลิเคชันสำหรับเรียนรู้และฝึกปฏิบัติ **iText Core 7.2.6 (C# / .NET 10)** แบบโต้ตอบได้ รันง่ายในคำสั่งเดียวเหมือน Live Server
 
 ## ฟีเจอร์หลัก
-- **28 บทเรียน 7 โมดูล** ครอบคลุมตั้งแต่พื้นฐานจนถึงระดับ Production:
-  - **Module 1 (Typography):** Font (รองรับภาษาไทย Sarabun), Text, Paragraph, Alignment
-  - **Module 2 (Layout):** DIV, Header, Footer (หน้า X จาก Y), Page Size (A4, Landscape, A5, Custom 80mm)
-  - **Module 3 (Tables):** Table, Column, Row, Cell, Merge Cell (`rowspan`, `colspan`)
-  - **Module 4 (Security):** Encrypt (AES-256), Encrypt Permission (Bitwise flags), Decrypt, Watermark (เหนือข้อความ / หลังข้อความ)
-  - **Module 5 (Digital Sign):** Digital Sign with `.p12` (รูปภาพลายเซ็น, ฟอนต์ไทย, เหตุผล, ตำแหน่ง, CertificationLevel), Multi-Sign (เซ็นต่อเนื่อง 3 ลายเซ็นด้วย `UseAppendMode`)
-  - **Module 6 (Media & Barcodes):** Image, List & Nested List, Link & Bookmark (Outline), QR Code & Barcode 128, Vector Graphics (`PdfCanvas`)
-  - **Module 7 (Advanced):** Interactive AcroForm, Merge & Split PDF, Extract Text & Metadata, PDF Version (`1.4` / `1.7` / `2.0`)
+- **35 บทเรียน 7 โมดูล** ครอบคลุมตั้งแต่พื้นฐานจนถึงระดับ Production:
+  - **Module 1 (Typography — 5 บท):** Font (รองรับภาษาไทย Sarabun), Text, Paragraph, Alignment, LineSeparator & TabStops (เส้นคั่น & สารบัญจุดไข่ปลา)
+  - **Module 2 (Layout — 5 บท):** DIV, Header, Footer (หน้า X จาก Y), Page Size (A4, Landscape, A5, Custom 80mm), Fixed Positioning (`SetFixedPosition`)
+  - **Module 3 (Tables — 5 บท):** Table, Column, Row, Cell, Merge Cell (`rowspan`, `colspan`)
+  - **Module 4 (Security — 4 บท):** Encrypt (AES-256), Encrypt Permission (Bitwise flags & Owner-only), Decrypt, Watermark (เหนือข้อความ / หลังข้อความ)
+  - **Module 5 (Digital Sign — 3 บท):** Digital Sign with `.p12` (รูปภาพลายเซ็น, ฟอนต์ไทย, เหตุผล, ตำแหน่ง, CertificationLevel), Multi-Sign (เซ็นต่อเนื่อง 3 ลายเซ็นด้วย `UseAppendMode`), Verify Digital Signature (`SignatureUtil` & `PdfPKCS7`)
+  - **Module 6 (Media, Graphics & Barcodes — 6 บท):** Image, List & Nested List, Link & Bookmark (Outline), QR Code ภาษาไทย (UTF-8) & Barcode 128, Vector Graphics (`PdfCanvas`), PDF Template Overlay (`CopyAsFormXObject`)
+  - **Module 7 (Advanced — 7 บท):** Interactive AcroForm, Fill & Flatten AcroForm, Merge & Split PDF, Extract Text & Metadata, PDF Version (`1.4` / `1.7` / `2.0`), File Attachment (XML/CSV), Extract Attachment (`EmbeddedFiles`)
 - **แบบทดสอบ 8 ชุด** (ปรนัย + โจทย์ปฏิบัติ) และ **เฉลย 8 ชุด** ที่กดโหลดเข้า Editor รันได้ทันที
 - **Monaco Editor (VS Code Engine):** แยกสี Syntax C# เหมือน VS Code พร้อมคอมไพล์และรันจริงด้วย **Roslyn**
 - **Rich Text Editor (Quill.js):** พิมพ์จัดรูปแบบ แทรก DIV/Table ตั้งค่า Header/Footer/Watermark/Encrypt/Digital Sign แล้วสร้างไฟล์ PDF จริงพร้อมแปลงเป็นโค้ด C# ให้ดูได้

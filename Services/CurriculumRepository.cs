@@ -219,6 +219,78 @@ public class CurriculumRepository
             Tip: "ถ้าต้องการจัด Table ที่กว้างไม่เต็มหน้าให้อยู่กึ่งกลางหน้ากระดาษ ให้ใช้ table.SetHorizontalAlignment(HorizontalAlignment.CENTER)"
         ),
 
+        new LessonItem(
+            Id: "line-tab",
+            Order: 5,
+            Module: "Module 1: พื้นฐานข้อความ (Typography)",
+            Title: "4.2 LineSeparator & TabStops (เส้นคั่น & จัด Tab)",
+            ThaiSubtitle: "วาดเส้นคั่นแนวนอน (ทึบ/ประ/จุดไข่ปลา) และจัดข้อความซ้าย-ขวาในบรรทัดเดียวแบบสารบัญ",
+            Summary: "เทคนิคสำคัญในงานเอกสาร: ใช้ LineSeparator คั่นส่วนเนื้อหา และใช้ TabStop + DottedLine ทำสารบัญหรือเมนูราคาที่มีจุดไข่ปลาเชื่อมอัตโนมัติ",
+            ExplanationHtml: """
+                <p>ฟีเจอร์ที่ใช้บ่อยมากในงานจริง (เช่น สารบัญ, เมนูอาหาร, ใบเสร็จ, หัวจดหมาย) โดยไม่ต้องสร้าง Table ให้ยุ่งยาก:</p>
+                <ul>
+                    <li><code>new LineSeparator(new SolidLine(1f))</code> / <code>DashedLine</code> / <code>DottedLine</code> — วาดเส้นคั่นแนวนอนเต็มความกว้าง</li>
+                    <li><code>p.AddTabStops(new TabStop(515, TabAlignment.RIGHT, new DottedLine()))</code> + <code>new Tab()</code> — ดันข้อความถัดไปชิดขวาพร้อมเส้นจุดไข่ปลาเชื่อมอัตโนมัติ!</li>
+                </ul>
+                """,
+            KeyApis: "LineSeparator, SolidLine, DashedLine, DottedLine, AddTabStops(), new TabStop(), new Tab()",
+            SampleCode: """
+                // บทเรียนที่ 4.2: LineSeparator (เส้นคั่น) & TabStops (จัดซ้าย-ขวา + สารบัญจุดไข่ปลา)
+                var ms = new MemoryStream();
+                using (var writer = new PdfWriter(ms))
+                using (var pdf = new PdfDocument(writer))
+                using (var doc = new Document(pdf, PageSize.A4))
+                {
+                    var regular = CreateThaiFont();
+                    var bold = CreateThaiBoldFont();
+                    doc.SetFont(regular).SetFontSize(13);
+
+                    doc.Add(new Paragraph("บทเรียนที่ 4.2: เส้นคั่น (LineSeparator) และการจัด Tab")
+                        .SetFont(bold).SetFontSize(18).SetFontColor(new DeviceRgb(30, 64, 175)));
+
+                    // 1. เส้นคั่นแบบทึบ (SolidLine)
+                    var solid = new SolidLine(1.5f);
+                    solid.SetColor(new DeviceRgb(59, 130, 246));
+                    doc.Add(new LineSeparator(solid).SetMarginTop(4).SetMarginBottom(12));
+
+                    // 2. จัดข้อความซ้าย-ขวาในบรรทัดเดียวด้วย TabStop (ไม่ต้องใช้ Table!)
+                    var headerLine = new Paragraph()
+                        .AddTabStops(new TabStop(520, TabAlignment.RIGHT))
+                        .Add(new Text("ชื่อเอกสาร: รายงานประจำปี 2026").SetFont(bold))
+                        .Add(new Tab())
+                        .Add(new Text("วันที่: " + DateTime.Now.ToString("dd/MM/yyyy")).SetFontColor(ColorConstants.GRAY));
+                    doc.Add(headerLine);
+
+                    // เส้นคั่นแบบประ (DashedLine)
+                    doc.Add(new LineSeparator(new DashedLine(1f)).SetMarginTop(8).SetMarginBottom(16));
+
+                    // 3. สารบัญจุดไข่ปลา (DottedLine Leader Tab)
+                    doc.Add(new Paragraph("ตัวอย่างสารบัญแบบจุดไข่ปลา (TabStop + DottedLine)").SetFont(bold).SetFontSize(15).SetMarginBottom(8));
+                    var tocItems = new[]
+                    {
+                        ("บทที่ 1: การจัดการฟอนต์ภาษาไทยและข้อความ", "หน้า 1"),
+                        ("บทที่ 2: โครงสร้างหน้า DIV, Header และ Footer", "หน้า 12"),
+                        ("บทที่ 3: ตารางขั้นสูงและการผสานเซลล์ (Merge Cell)", "หน้า 25"),
+                        ("บทที่ 4: การเข้ารหัสและลายเซ็นดิจิทัล (.p12)", "หน้า 40")
+                    };
+                    foreach (var (topic, pageNo) in tocItems)
+                    {
+                        var dotted = new DottedLine(1f, 3f);
+                        dotted.SetColor(new DeviceRgb(148, 163, 184));
+                        var tocRow = new Paragraph()
+                            .AddTabStops(new TabStop(520, TabAlignment.RIGHT, dotted))
+                            .Add(topic)
+                            .Add(new Tab())
+                            .Add(new Text(pageNo).SetFont(bold).SetFontColor(new DeviceRgb(30, 64, 175)));
+                        doc.Add(tocRow);
+                    }
+                }
+                return ms.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"LineSeparator & TabStops","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการทำเส้นคั่นและสารบัญจุดไข่ปลา"}]}]""",
+            Tip: "ความกว้างเนื้อหาของ A4 (595pt) หักขอบซ้ายขวาฝั่งละ 36pt จะเหลือ ~523pt จึงตั้งตำแหน่ง TabStop ชิดขวาที่ 520pt ได้พอดี"
+        ),
+
         // ==================== MODULE 2: LAYOUT & CONTAINERS ====================
         new LessonItem(
             Id: "div",
@@ -451,6 +523,76 @@ public class CurriculumRepository
                 """,
             DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"Page Size (ขนาดหน้ากระดาษ)","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อทดสอบผสม A4, Landscape, A5 และใบเสร็จ 80mm ในไฟล์เดียว"}]}]""",
             Tip: "สูตรจำง่าย: 1 นิ้ว = 72 pt = 25.4 mm ดังนั้นถ้าต้องการแปลงมิลลิเมตรเป็น pt ให้ใช้ mm / 25.4f * 72f"
+        ),
+
+        new LessonItem(
+            Id: "fixed-position",
+            Order: 9,
+            Module: "Module 2: โครงสร้างหน้า (Layout)",
+            Title: "7.3 Fixed Positioning (วางพิกัด X, Y เป๊ะๆ)",
+            ThaiSubtitle: "วาง Paragraph / Div / Image ลงพิกัดแน่นอนด้วย SetFixedPosition() สำหรับพิมพ์ลงฟอร์มกระดาษ",
+            Summary: "เรียนรู้การวางองค์ประกอบลงบนตำแหน่งพิกัด (x, y) ที่แน่นอน เหมาะกับการพิมพ์ข้อมูลลงบนแบบฟอร์มที่มีช่องอยู่แล้ว เช่น ใบ 50 ทวิ, เช็คธนาคาร หรือใบประกาศนียบัตร",
+            ExplanationHtml: """
+                <p>เมื่อต้องการพิมพ์ข้อความลงตำแหน่งที่กำหนดเป๊ะๆ (Absolute Positioning) ให้ใช้ <code>SetFixedPosition(pageNumber, left, bottom, width)</code></p>
+                <ul>
+                    <li><strong>จุดกำเนิด (0, 0)</strong> อยู่ที่มุมซ้ายล่างของหน้ากระดาษ</li>
+                    <li>ใช้ได้กับ <code>Paragraph</code>, <code>Div</code>, <code>Table</code> และ <code>Image</code></li>
+                    <li>เหมาะมากเวลาพิมพ์ข้อมูลทับลงแบบฟอร์มราชการ หรือวางป้ายชื่อ/ตราประทับที่มุมใดมุมหนึ่งของหน้า</li>
+                </ul>
+                """,
+            KeyApis: "SetFixedPosition(pageNumber, left, bottom, width), PdfCanvas.Rectangle()",
+            SampleCode: """
+                // บทเรียนที่ 7.3: Fixed Positioning - วางข้อความลงพิกัด X, Y เป๊ะๆ (จำลองแบบฟอร์ม/ใบประกาศ)
+                var ms = new MemoryStream();
+                using (var writer = new PdfWriter(ms))
+                using (var pdf = new PdfDocument(writer))
+                using (var doc = new Document(pdf, PageSize.A4))
+                {
+                    var regular = CreateThaiFont();
+                    var bold = CreateThaiBoldFont();
+                    doc.SetFont(regular).SetFontSize(13);
+
+                    doc.Add(new Paragraph("บทเรียนที่ 7.3: Fixed Positioning (วางพิกัด X, Y แน่นอน)")
+                        .SetFont(bold).SetFontSize(18).SetFontColor(new DeviceRgb(30, 64, 175)));
+                    doc.Add(new Paragraph("กรอบสี่เหลี่ยมด้านล่างจำลองช่องแบบฟอร์มกระดาษ และใช้ SetFixedPosition() วางข้อมูลลงตรงช่องเป๊ะๆ"));
+
+                    // วาดกรอบช่องแบบฟอร์มจำลองด้วย PdfCanvas
+                    var canvas = new PdfCanvas(pdf.GetFirstPage());
+                    canvas.SaveState()
+                          .SetStrokeColor(new DeviceRgb(148, 163, 184))
+                          .SetLineWidth(1f)
+                          .Rectangle(40, 640, 240, 50)
+                          .Rectangle(300, 640, 255, 50)
+                          .Rectangle(40, 560, 515, 60)
+                          .Stroke()
+                          .RestoreState();
+
+                    // วางข้อความลงพิกัด (x, y) ที่แน่นอนด้วย SetFixedPosition(page, left, bottom, width)
+                    doc.Add(new Paragraph("ช่องที่ 1 (x=50, y=655)\nชื่อ-สกุล: นายสมชาย ใจดี")
+                        .SetFont(bold).SetFontSize(12)
+                        .SetFixedPosition(1, 50, 648, 220));
+
+                    doc.Add(new Paragraph("ช่องที่ 2 (x=310, y=655)\nเลขประจำตัวผู้เสียภาษี: 1-1002-00345-67-8")
+                        .SetFont(bold).SetFontSize(12).SetFontColor(new DeviceRgb(30, 64, 175))
+                        .SetFixedPosition(1, 310, 648, 235));
+
+                    doc.Add(new Paragraph("ช่องที่ 3 (x=50, y=575): ที่อยู่ 99/1 ถนนสุขุมวิท แขวงคลองตัน เขตคลองเตย กรุงเทพมหานคร 10110")
+                        .SetFontSize(12)
+                        .SetFixedPosition(1, 50, 570, 495));
+
+                    // ป้ายตราประทับมุมขวาล่าง
+                    var stamp = new Div()
+                        .SetFixedPosition(1, 390, 470, 165)
+                        .SetPadding(8)
+                        .SetBorder(new SolidBorder(new DeviceRgb(220, 38, 38), 2f))
+                        .SetTextAlignment(TextAlignment.CENTER)
+                        .Add(new Paragraph("APPROVED / อนุมัติแล้ว").SetFont(bold).SetFontColor(new DeviceRgb(220, 38, 38)));
+                    doc.Add(stamp);
+                }
+                return ms.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"Fixed Positioning (X, Y)","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อทดลองปรับพิกัด SetFixedPosition(1, x, y, width)"}]}]""",
+            Tip: "จำไว้ว่าใน SetFixedPosition(page, left, bottom, width) ค่า y คือระยะจาก 'ขอบล่างสุด' ของหน้ากระดาษขึ้นมาด้านบน"
         ),
 
         // ==================== MODULE 3: TABLES MASTERY ====================
@@ -1291,6 +1433,110 @@ public class CurriculumRepository
             Tip: "หากเปิดไฟล์ PDF ที่ได้ใน Adobe Acrobat Reader และเปิดแท็บ Signatures จะเห็นครบทั้ง 3 ลายเซ็น (Signature_1_Prepared, Signature_2_Reviewed, Signature_3_Approved) โดยทุกลายเซ็นไม่ทำลายกัน"
         ),
 
+        new LessonItem(
+            Id: "verify-sign",
+            Order: 18,
+            Module: "Module 5: ลายเซ็นดิจิทัล (Digital Sign)",
+            Title: "16.3 Verify Digital Signature (ตรวจสอบลายเซ็น)",
+            ThaiSubtitle: "ตรวจความถูกต้องของลายเซ็นดิจิทัลด้วย SignatureUtil และ PdfPKCS7",
+            Summary: "เรียนรู้การอ่านลายเซ็นทั้งหมดในไฟล์ PDF ตรวจสอบว่าเอกสารถูกแก้ไขหลังลงนามหรือไม่ (Integrity Check) และดึงข้อมูลผู้ลงนาม เหตุผล สถานที่ และวันที่",
+            ExplanationHtml: """
+                <p>เมื่อระบบรับไฟล์ PDF ที่มีลายเซ็นดิจิทัลเข้ามา สามารถตรวจสอบความน่าเชื่อถือใน <strong>iText Core 7.2.6</strong> ด้วย <code>SignatureUtil</code>:</p>
+                <ol>
+                    <li><code>var signUtil = new SignatureUtil(pdf);</code> และดึงรายชื่อลายเซ็นทั้งหมดด้วย <code>signUtil.GetSignatureNames()</code></li>
+                    <li><code>PdfPKCS7 pkcs7 = signUtil.ReadSignatureData(name);</code> เพื่ออ่านโครงสร้างลายเซ็น</li>
+                    <li><code>pkcs7.VerifySignatureIntegrityAndAuthenticity()</code> — คืนค่า <code>true</code> หากเอกสารถูกต้องและไม่ถูกแอบแก้ไขหลังลงนาม!</li>
+                    <li><code>signUtil.SignatureCoversWholeDocument(name)</code> — ตรวจสอบว่าลายเซ็นครอบคลุมเนื้อหาทั้งหมดถึงท้ายไฟล์หรือไม่</li>
+                </ol>
+                """,
+            KeyApis: "SignatureUtil, GetSignatureNames(), ReadSignatureData(), VerifySignatureIntegrityAndAuthenticity(), SignatureCoversWholeDocument()",
+            SampleCode: """
+                // บทเรียนที่ 16.3: Verify Digital Signature - เซ็นเอกสารแล้วตรวจสอบลายเซ็นด้วย SignatureUtil
+                // ขั้นที่ 1: สร้างและเซ็นไฟล์ PDF ต้นฉบับด้วย demo.p12
+                byte[] signedPdf;
+                using (var rawMs = new MemoryStream())
+                {
+                    using (var w = new PdfWriter(rawMs))
+                    using (var p = new PdfDocument(w))
+                    using (var d = new Document(p, PageSize.A4))
+                    {
+                        d.SetFont(CreateThaiFont()).SetFontSize(13);
+                        d.Add(new Paragraph("เอกสารสัญญาต้นฉบับสำหรับทดสอบการตรวจสอบลายเซ็น"));
+                    }
+
+                    var store = new Pkcs12Store(new MemoryStream(GetActiveP12Bytes()), GetActiveP12Password().ToCharArray());
+                    string alias = store.Aliases.Cast<string>().First(a => store.IsKeyEntry(a));
+                    var privateKey = store.GetKey(alias).Key;
+                    var chain = store.GetCertificateChain(alias).Select(c => c.Certificate).ToArray();
+
+                    var sigMs = new MemoryStream();
+                    using (var r = new PdfReader(new MemoryStream(rawMs.ToArray())))
+                    {
+                        var signer = new PdfSigner(r, sigMs, new StampingProperties().UseAppendMode());
+                        signer.GetSignatureAppearance()
+                            .SetReason("ยืนยันความถูกต้องเพื่อส่งตรวจสอบ")
+                            .SetLocation("Bangkok, Thailand")
+                            .SetPageRect(new Rectangle(300, 60, 220, 65))
+                            .SetPageNumber(1);
+                        signer.SetFieldName("ContractSignature1");
+                        signer.SetSignDate(DateTime.Now);
+                        signer.SignDetached(new PrivateKeySignature(privateKey, DigestAlgorithms.SHA256),
+                            chain, null, null, null, 0, PdfSigner.CryptoStandard.CMS);
+                    }
+                    signedPdf = sigMs.ToArray();
+                }
+
+                // ขั้นที่ 2: ตรวจสอบลายเซ็นทั้งหมดในไฟล์ด้วย SignatureUtil & PdfPKCS7
+                var reportLines = new List<(string Field, bool IntegrityOk, bool WholeDoc, string Subject, string Reason, string Location, DateTime SignDate)>();
+                using (var verifyPdf = new PdfDocument(new PdfReader(new MemoryStream(signedPdf))))
+                {
+                    var signUtil = new SignatureUtil(verifyPdf);
+                    foreach (string name in signUtil.GetSignatureNames())
+                    {
+                        PdfPKCS7 pkcs7 = signUtil.ReadSignatureData(name);
+                        bool integrityOk = pkcs7.VerifySignatureIntegrityAndAuthenticity();
+                        bool coversWhole = signUtil.SignatureCoversWholeDocument(name);
+                        string subject = pkcs7.GetSigningCertificate().SubjectDN.ToString();
+                        reportLines.Add((name, integrityOk, coversWhole, subject, pkcs7.GetReason() ?? "-", pkcs7.GetLocation() ?? "-", pkcs7.GetSignDate()));
+                    }
+                }
+
+                // ขั้นที่ 3: สร้างรายงานผลการตรวจสอบลายเซ็น
+                var outMs = new MemoryStream();
+                using (var writer = new PdfWriter(outMs))
+                using (var pdf = new PdfDocument(writer))
+                using (var doc = new Document(pdf, PageSize.A4))
+                {
+                    var regular = CreateThaiFont();
+                    var bold = CreateThaiBoldFont();
+                    doc.SetFont(regular).SetFontSize(12.5f);
+
+                    doc.Add(new Paragraph("บทเรียนที่ 16.3: รายงานผลการตรวจสอบลายเซ็นดิจิทัล (Verify Signature)")
+                        .SetFont(bold).SetFontSize(17).SetFontColor(new DeviceRgb(30, 64, 175)).SetMarginBottom(12));
+
+                    foreach (var item in reportLines)
+                    {
+                        var card = new Div()
+                            .SetPadding(14)
+                            .SetBackgroundColor(item.IntegrityOk ? new DeviceRgb(240, 253, 244) : new DeviceRgb(254, 242, 242))
+                            .SetBorder(new SolidBorder(item.IntegrityOk ? new DeviceRgb(22, 163, 74) : new DeviceRgb(220, 38, 38), 1.5f));
+
+                        card.Add(new Paragraph($"ชื่อฟิลด์ลายเซ็น: {item.Field}").SetFont(bold).SetFontSize(14));
+                        card.Add(new Paragraph($"ความถูกต้องของเอกสาร (Integrity): {(item.IntegrityOk ? "✅ VALID (ไม่ถูกแก้ไขหลังลงนาม)" : "❌ INVALID")}").SetFont(bold));
+                        card.Add(new Paragraph($"ครอบคลุมทั้งเอกสาร (Whole Document): {(item.WholeDoc ? "✅ ใช่" : "⚠️ มีการแก้ไข/เซ็นต่อท้าย")}"));
+                        card.Add(new Paragraph($"ใบรับรองผู้ลงนาม (Subject DN): {item.Subject}"));
+                        card.Add(new Paragraph($"เหตุผล (Reason): {item.Reason}"));
+                        card.Add(new Paragraph($"สถานที่ (Location): {item.Location}"));
+                        card.Add(new Paragraph($"วันที่ลงนาม: {item.SignDate:dd/MM/yyyy HH:mm:ss}"));
+                        doc.Add(card);
+                    }
+                }
+                return outMs.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"Verify Digital Signature","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการตรวจสอบลายเซ็นด้วย SignatureUtil และ PdfPKCS7"}]}]""",
+            Tip: "VerifySignatureIntegrityAndAuthenticity() ตรวจสอบว่าเนื้อหาไม่ถูกปลอมแปลง ส่วนการตรวจสอบว่าใบรับรองออกโดย CA ที่เชื่อถือได้หรือไม่ ต้องตรวจ Certificate Chain กับ Root CA เพิ่มเติม"
+        ),
+
         // ==================== MODULE 6: MEDIA, GRAPHICS & BARCODES ====================
         new LessonItem(
             Id: "image",
@@ -1480,19 +1726,20 @@ public class CurriculumRepository
             Id: "qrcode-barcode",
             Order: 20,
             Module: "Module 6: สื่อ กราฟิก และบาร์โค้ด (Media & Barcodes)",
-            Title: "20. QR Code & Barcode (คิวอาร์โค้ด & บาร์โค้ด)",
-            ThaiSubtitle: "สร้าง QR Code และ Barcode 128 คมชัดระดับ Vector ด้วย iText.Barcodes",
-            Summary: "สร้าง QR Code สำหรับลิงก์/ใบแจ้งหนี้ และ Barcode Code-128 สำหรับรหัสสินค้าโดยไม่ต้องพึ่งไลบรารีภายนอก",
+            Title: "20. QR Code (รองรับภาษาไทย UTF-8) & Barcode",
+            ThaiSubtitle: "สร้าง QR Code ข้อความภาษาไทยด้วย EncodeHintType.CHARACTER_SET = UTF-8 และ Barcode 128",
+            Summary: "สร้าง QR Code ที่สแกนอ่านภาษาไทยได้ถูกต้อง 100% (ไม่เพี้ยนเป็น ????) พร้อม Error Correction และ Barcode Code-128 คมชัดระดับ Vector",
             ExplanationHtml: """
-                <p>แพ็กเกจ <code>itext7 7.2.6</code> มาพร้อมโมดูล <code>iText.Barcodes</code> ที่สร้างทั้ง <strong>QR Code</strong> และ <strong>Barcode 1D</strong> (เช่น Code128, EAN13) เป็น Vector ที่คมชัดทุกขนาดซูม:</p>
+                <p><strong>ข้อควรระวังสำคัญสำหรับ QR Code ภาษาไทยใน iText 7.2.6:</strong> ค่าเริ่มต้นของ <code>BarcodeQRCode</code> ใช้รหัส <code>ISO-8859-1</code> ซึ่งจะทำให้ข้อความภาษาไทยกลายเป็น <code>????</code> เมื่อสแกน!</p>
+                <p>วิธีแก้ให้รองรับภาษาไทยสมบูรณ์คือส่ง <code>Dictionary&lt;EncodeHintType, object&gt;</code> (ใน namespace <code>iText.Barcodes.Qrcode</code>) กำหนด:</p>
                 <ul>
-                    <li><code>new BarcodeQRCode("ข้อมูล").CreateFormXObject(ColorConstants.BLACK, pdf)</code></li>
-                    <li><code>new Barcode128(pdf)</code> พร้อม <code>SetCode("INV-2026-0001")</code></li>
+                    <li><code>[EncodeHintType.CHARACTER_SET] = "UTF-8"</code> — เข้ารหัสข้อความภาษาไทย</li>
+                    <li><code>[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.M</code> — ระดับการกู้คืนข้อมูล (L / M / Q / H)</li>
                 </ul>
                 """,
-            KeyApis: "BarcodeQRCode, Barcode128, CreateFormXObject(), new Image(PdfFormXObject)",
+            KeyApis: "BarcodeQRCode(text, hints), EncodeHintType.CHARACTER_SET, ErrorCorrectionLevel.M, Barcode128, CreateFormXObject()",
             SampleCode: """
-                // บทเรียนที่ 20: QR Code & Barcode 128 (คมชัดระดับ Vector)
+                // บทเรียนที่ 20: QR Code ภาษาไทย (UTF-8) & Barcode 128 (คมชัดระดับ Vector)
                 var ms = new MemoryStream();
                 using (var writer = new PdfWriter(ms))
                 using (var pdf = new PdfDocument(writer))
@@ -1502,15 +1749,22 @@ public class CurriculumRepository
                     var bold = CreateThaiBoldFont();
                     doc.SetFont(regular).SetFontSize(13);
 
-                    doc.Add(new Paragraph("บทเรียนที่ 20: QR Code & Barcode 128")
+                    doc.Add(new Paragraph("บทเรียนที่ 20: QR Code ภาษาไทย (UTF-8) & Barcode 128")
                         .SetFont(bold).SetFontSize(18).SetMarginBottom(14));
 
-                    // 1. สร้าง QR Code
-                    var qr = new BarcodeQRCode("https://itextpdf.com | INV-2026-0099 | 1500.00 THB");
-                    var qrObj = qr.CreateFormXObject(ColorConstants.BLACK, pdf);
-                    var qrImage = new Image(qrObj).SetWidth(130).SetHeight(130);
+                    // 1. ตั้งค่า Hints เพื่อให้ QR Code รองรับข้อความภาษาไทย (UTF-8)
+                    var qrHints = new Dictionary<EncodeHintType, object>
+                    {
+                        { EncodeHintType.CHARACTER_SET, "UTF-8" },
+                        { EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M }
+                    };
 
-                    // 2. สร้าง Barcode 128
+                    string thaiQrText = "สวัสดี iText Core 7.2.6!\nใบแจ้งหนี้เลขที่: INV-2026-0099\nยอดชำระ: 1,500.00 บาท";
+                    var qr = new BarcodeQRCode(thaiQrText, qrHints);
+                    var qrObj = qr.CreateFormXObject(ColorConstants.BLACK, pdf);
+                    var qrImage = new Image(qrObj).SetWidth(145).SetHeight(145);
+
+                    // 2. สร้าง Barcode 128 (รองรับตัวเลข/ภาษาอังกฤษ)
                     var code128 = new Barcode128(pdf);
                     code128.SetCodeType(Barcode128.CODE128);
                     code128.SetCode("INV-2026-0099");
@@ -1519,22 +1773,23 @@ public class CurriculumRepository
                     var barImage = new Image(barObj).SetWidth(220);
 
                     // จัดวางคู่กันในตารางสวยงาม
-                    var cardTable = new Table(UnitValue.CreatePercentArray(new float[] { 40, 60 }))
+                    var cardTable = new Table(UnitValue.CreatePercentArray(new float[] { 45, 55 }))
                         .UseAllAvailableWidth();
                     cardTable.AddCell(new Cell().SetPadding(12).SetTextAlignment(TextAlignment.CENTER)
-                        .Add(new Paragraph("สแกน QR Code").SetFont(bold))
-                        .Add(qrImage.SetHorizontalAlignment(HorizontalAlignment.CENTER)));
+                        .Add(new Paragraph("สแกน QR Code (ข้อความภาษาไทย)").SetFont(bold))
+                        .Add(qrImage.SetHorizontalAlignment(HorizontalAlignment.CENTER))
+                        .Add(new Paragraph("ลองใช้มือถือสแกนดู จะอ่านภาษาไทยได้ครบ!").SetFontSize(10).SetFontColor(ColorConstants.GRAY)));
                     cardTable.AddCell(new Cell().SetPadding(12).SetVerticalAlignment(VerticalAlignment.MIDDLE)
                         .Add(new Paragraph("บาร์โค้ดอ้างอิงเอกสาร (Code 128)").SetFont(bold).SetMarginBottom(8))
                         .Add(barImage)
-                        .Add(new Paragraph("เลขที่อ้างอิง: INV-2026-0099").SetFontSize(11).SetFontColor(ColorConstants.GRAY).SetMarginTop(6)));
+                        .Add(new Paragraph("ข้อมูลใน QR:\n" + thaiQrText).SetFontSize(10.5f).SetFontColor(new DeviceRgb(51, 65, 85)).SetMarginTop(10)));
 
                     doc.Add(cardTable);
                 }
                 return ms.ToArray();
                 """,
-            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"QR Code & Barcode 128","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการสร้าง QR Code และ Barcode 128 ด้วย iText.Barcodes"}]}]""",
-            Tip: "QR Code และ Barcode ที่สร้างด้วย CreateFormXObject() เป็น Vector จึงคมชัด 100% แม้พิมพ์บนเครื่องพิมพ์ความละเอียดสูง"
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"QR Code ภาษาไทย (UTF-8) & Barcode 128","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการตั้ง EncodeHintType.CHARACTER_SET = UTF-8 สำหรับ QR ภาษาไทย"}]}]""",
+            Tip: "ถ้าต้องการใส่โลโก้เล็กๆ ตรงกลาง QR Code ให้เปลี่ยน ErrorCorrectionLevel เป็น ErrorCorrectionLevel.H (ทนความเสียหายได้ถึง 30%)"
         ),
 
         new LessonItem(
@@ -1611,6 +1866,73 @@ public class CurriculumRepository
             Tip: "ควรครอบคำสั่งวาดด้วย SaveState() และ RestoreState() เสมอ เพื่อไม่ให้สีหรือเส้นประที่ตั้งไว้ไปกระทบส่วนอื่นของหน้า"
         ),
 
+        new LessonItem(
+            Id: "pdf-overlay",
+            Order: 22,
+            Module: "Module 6: สื่อ กราฟิก และบาร์โค้ด (Media & Barcodes)",
+            Title: "21.2 PDF Template Overlay (ซ้อนพื้นหลัง PDF)",
+            ThaiSubtitle: "นำไฟล์ PDF หัวจดหมาย/Template มาวางเป็นพื้นหลังด้วย CopyAsFormXObject แล้วพิมพ์ข้อมูลทับ",
+            Summary: "เทคนิคยอดนิยมในองค์กร: ออกแบบหัวจดหมาย/พื้นหลังใบเสร็จเป็นไฟล์ PDF 1 หน้า แล้วใช้ CopyAsFormXObject() ปั๊มเป็นพื้นหลังทุกหน้าของเอกสารใหม่",
+            ExplanationHtml: """
+                <p>แทนที่จะเขียนโค้ดวาดกรอบและโลโก้บริษัทใหม่ทุกครั้ง เราสามารถโหลดไฟล์ <strong>PDF Template</strong> (เช่น หัวกระดาษบริษัทจากทีมกราฟิก) มาแปลงเป็น <code>PdfFormXObject</code> ด้วย <code>templatePage.CopyAsFormXObject(destPdf)</code> แล้ววางเป็นพื้นหลังด้วย <code>pdfCanvas.AddXObjectAt(templateObj, 0, 0)</code></p>
+                """,
+            KeyApis: "templatePage.CopyAsFormXObject(pdf), PdfCanvas.AddXObjectAt(xObj, 0, 0), PdfDocumentEvent.START_PAGE",
+            SampleCode: """
+                // บทเรียนที่ 21.2: PDF Template Overlay - นำ PDF หัวจดหมายมาซ้อนเป็นพื้นหลังแล้วพิมพ์เนื้อหาทับ
+                // ขั้นที่ 1: จำลองไฟล์ PDF Template (หัวจดหมายบริษัท + เส้นกรอบ + ท้ายกระดาษ)
+                byte[] letterheadTemplate;
+                using (var tplMs = new MemoryStream())
+                {
+                    using (var w = new PdfWriter(tplMs))
+                    using (var p = new PdfDocument(w))
+                    using (var d = new Document(p, PageSize.A4))
+                    {
+                        var bold = CreateThaiBoldFont();
+                        var canvas = new PdfCanvas(p.AddNewPage());
+                        // แถบหัวกระดาษสีน้ำเงินเข้ม + เส้นกรอบ
+                        canvas.SetFillColor(new DeviceRgb(30, 58, 138)).Rectangle(0, 775, 595, 67).Fill();
+                        canvas.SetStrokeColor(new DeviceRgb(203, 213, 225)).SetLineWidth(1f).Rectangle(24, 24, 547, 740).Stroke();
+
+                        d.ShowTextAligned(new Paragraph("ITEXT LEARNING STUDIO CO., LTD. (PDF LETTERHEAD TEMPLATE)")
+                            .SetFont(bold).SetFontSize(14).SetFontColor(ColorConstants.WHITE),
+                            36, 800, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                        d.ShowTextAligned(new Paragraph("99/1 ถนนสุขุมวิท กรุงเทพฯ • www.itextstudio.dev")
+                            .SetFont(CreateThaiFont()).SetFontSize(9).SetFontColor(ColorConstants.GRAY),
+                            297, 32, 1, TextAlignment.CENTER, VerticalAlignment.BOTTOM, 0);
+                    }
+                    letterheadTemplate = tplMs.ToArray();
+                }
+
+                // ขั้นที่ 2: สร้างเอกสารจริงโดยนำ PDF Template มาวางเป็นพื้นหลังด้วย CopyAsFormXObject()
+                var outMs = new MemoryStream();
+                using (var writer = new PdfWriter(outMs))
+                using (var destPdf = new PdfDocument(writer))
+                using (var tplPdf = new PdfDocument(new PdfReader(new MemoryStream(letterheadTemplate))))
+                {
+                    // แปลงหน้า Template เป็น FormXObject เพื่อปั๊มซ้ำได้ทุกหน้า
+                    PdfFormXObject templateXObj = tplPdf.GetFirstPage().CopyAsFormXObject(destPdf);
+
+                    using (var doc = new Document(destPdf, PageSize.A4))
+                    {
+                        doc.SetMargins(90, 45, 55, 45);
+                        doc.SetFont(CreateThaiFont()).SetFontSize(13);
+
+                        // ปั๊มพื้นหลังลงหน้า 1 ก่อนใส่เนื้อหา
+                        var page1 = destPdf.AddNewPage();
+                        new PdfCanvas(page1).AddXObjectAt(templateXObj, 0, 0);
+
+                        doc.Add(new Paragraph("เรื่อง: แจ้งผลการทดสอบ PDF Template Overlay")
+                            .SetFont(CreateThaiBoldFont()).SetFontSize(16).SetMarginBottom(10));
+                        doc.Add(new Paragraph("ข้อความนี้ถูกพิมพ์ทับลงบนไฟล์ PDF Letterhead Template ที่โหลดเข้ามาด้วยเมธอด CopyAsFormXObject()"));
+                        doc.Add(new Paragraph("ข้อดีคือทีมออกแบบสามารถแก้หัวกระดาษ PDF ได้อิสระ โดยไม่ต้องแก้โค้ด C# เลย!"));
+                    }
+                }
+                return outMs.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"PDF Template Overlay","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการซ้อน PDF Template เป็นพื้นหลังด้วย CopyAsFormXObject()"}]}]""",
+            Tip: "สามารถนำ templateXObj ไปใส่ใน IEventHandler (START_PAGE) เพื่อให้ทุกหน้าที่สร้างใหม่อัตโนมัติมีพื้นหลังหัวจดหมายบริษัทครบทุกหน้า"
+        ),
+
         // ==================== MODULE 7: FORMS, MERGE/SPLIT & REAL-WORLD ====================
         new LessonItem(
             Id: "acroform",
@@ -1667,6 +1989,75 @@ public class CurriculumRepository
                 """,
             DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"Interactive AcroForm","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อสร้างและทดลองกรอกแบบฟอร์ม PDF"}]}]""",
             Tip: "หากต้องการล็อกแบบฟอร์มหลังกรอกเสร็จไม่ให้แก้ไขได้อีก สามารถเรียก form.FlattenFields() ก่อนปิดเอกสาร"
+        ),
+
+        new LessonItem(
+            Id: "fill-flatten-form",
+            Order: 24,
+            Module: "Module 7: ฟอร์ม รวม/แยกไฟล์ และเอกสารจริง (Advanced)",
+            Title: "22.2 Fill & Flatten AcroForm (เติมฟอร์ม & ล็อก)",
+            ThaiSubtitle: "เปิดไฟล์แบบฟอร์ม PDF -> เติมข้อมูลอัตโนมัติด้วยโค้ด -> ล็อกด้วย FlattenFields()",
+            Summary: "เรียนรู้ขั้นตอนการกรอกแบบฟอร์ม PDF อัตโนมัติจากฐานข้อมูลด้วย form.GetField(name).SetValue() พร้อมรองรับฟอนต์ไทยและล็อกฟอร์มด้วย FlattenFields()",
+            ExplanationHtml: """
+                <p>ในระบบจริงมักมีไฟล์ PDF แบบฟอร์มเปล่าอยู่แล้ว แล้วให้ Backend เติมข้อมูลลูกค้าลงไปอัตโนมัติ:</p>
+                <ol>
+                    <li>เปิดแบบฟอร์มด้วย <code>new PdfDocument(new PdfReader(template), new PdfWriter(output))</code></li>
+                    <li>ดึงฟอร์มด้วย <code>PdfAcroForm form = PdfAcroForm.GetAcroForm(pdf, false);</code></li>
+                    <li>เติมค่าพร้อมฟอนต์ไทย: <code>form.GetField("fullName").SetValue("นายสมชาย ใจดี", thaiFont, 12f);</code></li>
+                    <li>ล็อกข้อความให้เป็นส่วนหนึ่งของ PDF (แก้ไขไม่ได้อีก): <code>form.FlattenFields();</code></li>
+                </ol>
+                """,
+            KeyApis: "PdfAcroForm.GetAcroForm(pdf, false), form.GetField().SetValue(val, font, size), form.FlattenFields()",
+            SampleCode: """
+                // บทเรียนที่ 22.2: Fill & Flatten AcroForm - เติมค่าลงแบบฟอร์ม PDF อัตโนมัติแล้วล็อกไม่ให้แก้ไข
+                // ขั้นที่ 1: จำลองไฟล์แบบฟอร์มเปล่าที่มีฟิลด์ "fullName", "department", "approved"
+                byte[] blankFormPdf;
+                using (var formMs = new MemoryStream())
+                {
+                    using (var w = new PdfWriter(formMs))
+                    using (var p = new PdfDocument(w))
+                    using (var d = new Document(p, PageSize.A4))
+                    {
+                        var bold = CreateThaiBoldFont();
+                        d.SetFont(CreateThaiFont()).SetFontSize(13);
+                        d.Add(new Paragraph("แบบฟอร์มคำขอรับรอง (Fill & Flatten AcroForm)")
+                            .SetFont(bold).SetFontSize(18).SetFontColor(new DeviceRgb(30, 64, 175)));
+                        d.Add(new Paragraph("ข้อมูลในช่องด้านล่างถูกเติมอัตโนมัติด้วยโค้ด และถูกล็อกด้วย form.FlattenFields() แล้ว (คลิกแก้ไขไม่ได้อีก):"));
+
+                        var form = PdfAcroForm.GetAcroForm(p, true);
+                        d.ShowTextAligned(new Paragraph("ชื่อผู้ยื่นคำขอ:").SetFont(bold), 40, 665, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                        form.AddField(PdfFormField.CreateText(p, new Rectangle(180, 660, 290, 24), "fullName", ""));
+
+                        d.ShowTextAligned(new Paragraph("ฝ่าย / แผนก:").SetFont(bold), 40, 620, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                        form.AddField(PdfFormField.CreateText(p, new Rectangle(180, 615, 290, 24), "department", ""));
+
+                        d.ShowTextAligned(new Paragraph("สถานะตรวจสอบ:").SetFont(bold), 40, 573, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                        form.AddField(PdfFormField.CreateCheckBox(p, new Rectangle(180, 572, 18, 18), "approved", "Off", PdfFormField.TYPE_CHECK));
+                    }
+                    blankFormPdf = formMs.ToArray();
+                }
+
+                // ขั้นที่ 2: เปิดไฟล์แบบฟอร์มเปล่า -> เติมค่าภาษาไทย -> เรียก FlattenFields() ล็อกฟอร์ม!
+                var filledMs = new MemoryStream();
+                using (var reader = new PdfReader(new MemoryStream(blankFormPdf)))
+                using (var writer = new PdfWriter(filledMs))
+                using (var pdf = new PdfDocument(reader, writer))
+                {
+                    var thaiFont = CreateThaiFont();
+                    PdfAcroForm form = PdfAcroForm.GetAcroForm(pdf, false);
+
+                    // เติมข้อความภาษาไทยพร้อมระบุฟอนต์และขนาด
+                    form.GetField("fullName").SetValue("นางสาวนภา สดใส (เติมอัตโนมัติ)", thaiFont, 12f);
+                    form.GetField("department").SetValue("ฝ่ายพัฒนาซอฟต์แวร์องค์กร", thaiFont, 12f);
+                    form.GetField("approved").SetValue("Yes");
+
+                    // FlattenFields() จะเปลี่ยนช่องฟอร์มทั้งหมดเป็นข้อความ/กราฟิกถาวร ไม่สามารถแก้ไขได้อีก
+                    form.FlattenFields();
+                }
+                return filledMs.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"Fill & Flatten AcroForm","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการเติมข้อมูลลงฟอร์มและล็อกด้วย FlattenFields()"}]}]""",
+            Tip: "การส่ง thaiFont เข้าไปใน SetValue(value, thaiFont, 12f) เป็นเคล็ดลับสำคัญเพื่อให้ข้อความภาษาไทยในช่อง AcroForm แสดงผลได้ครบถ้วนหลัง Flatten"
         ),
 
         new LessonItem(
@@ -1872,6 +2263,190 @@ public class CurriculumRepository
                 """,
             DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"PDF Version (1.4 / 1.7 / 2.0)","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อทดลองเปลี่ยน PdfVersion.PDF_2_0 / PDF_1_7"}]}]""",
             Tip: "หากดาวน์โหลดไฟล์ที่สร้างด้วย PDF_2_0 ไปเปิดดูด้วย Text Editor จะเห็นบรรทัดแรกของไฟล์ขึ้นต้นด้วย %PDF-2.0 ครับ"
+        ),
+
+        new LessonItem(
+            Id: "file-attachment",
+            Order: 27,
+            Module: "Module 7: ฟอร์ม รวม/แยกไฟล์ และเอกสารจริง (Advanced)",
+            Title: "26. File Attachment (การแนบไฟล์ใน PDF)",
+            ThaiSubtitle: "แนบไฟล์ XML / CSV / TXT เข้าไปใน PDF (แบบ Document Attachment และคลิปหนีบกระดาษ)",
+            Summary: "เรียนรู้การฝังไฟล์แนบเข้าไปในเอกสาร PDF เช่น การแนบไฟล์ XML สำหรับใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax Invoice) หรือแนบตาราง CSV พร้อมไอคอนคลิกดาวน์โหลด",
+            ExplanationHtml: """
+                <p>iText Core 7.2.6 รองรับการแนบไฟล์ (Embedded File) เข้าไปใน PDF ได้ 2 รูปแบบ:</p>
+                <ol>
+                    <li><strong>Document-Level Attachment (<code>pdf.AddFileAttachment</code>):</strong> ไฟล์จะไปอยู่ในแถบ <em>Attachments (คลิปหนีบกระดาษ)</em> ด้านข้างของ Adobe Acrobat Reader — เป็นวิธีมาตรฐานที่ใช้แนบไฟล์ XML ในระบบ <strong>e-Tax Invoice &amp; e-Receipt</strong> ของไทย</li>
+                    <li><strong>Page Annotation Attachment (<code>PdfFileAttachmentAnnotation</code>):</strong> วางไอคอนคลิปหนีบกระดาษไว้บนหน้ากระดาษตำแหน่งที่ต้องการ เพื่อให้ผู้ใช้ดับเบิลคลิกเปิด/บันทึกไฟล์แนบได้ทันที</li>
+                </ol>
+                """,
+            KeyApis: "PdfFileSpec.CreateEmbeddedFileSpec(), pdf.AddFileAttachment(), PdfFileAttachmentAnnotation",
+            SampleCode: """
+                // บทเรียนที่ 26: File Attachment - การแนบไฟล์ XML และ CSV เข้าไปใน PDF
+                var ms = new MemoryStream();
+                using (var writer = new PdfWriter(ms))
+                using (var pdf = new PdfDocument(writer))
+                using (var doc = new Document(pdf, PageSize.A4))
+                {
+                    var regular = CreateThaiFont();
+                    var bold = CreateThaiBoldFont();
+                    doc.SetFont(regular).SetFontSize(13);
+
+                    doc.Add(new Paragraph("บทเรียนที่ 26: การแนบไฟล์ในเอกสาร PDF (File Attachment)")
+                        .SetFont(bold).SetFontSize(18).SetFontColor(new DeviceRgb(30, 64, 175)).SetMarginBottom(10));
+                    doc.Add(new Paragraph("เอกสารฉบับนี้มีไฟล์แนบฝังอยู่ด้านใน 2 ไฟล์ (เปิดดูได้ในแถบ Attachments ของ Adobe Acrobat Reader หรือ PDF Viewer ที่รองรับ):").SetMarginBottom(12));
+
+                    // 1. แนบไฟล์ XML ระดับเอกสาร (Document-Level Attachment — ใช้จริงใน e-Tax Invoice)
+                    string xmlContent =
+                        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                        "<ETaxInvoice>\n" +
+                        "  <InvoiceNo>INV-2026-0099</InvoiceNo>\n" +
+                        "  <Customer>บริษัท ตัวอย่าง จำกัด</Customer>\n" +
+                        "  <GrandTotal currency=\"THB\">1500.00</GrandTotal>\n" +
+                        "</ETaxInvoice>";
+                    byte[] xmlBytes = Encoding.UTF8.GetBytes(xmlContent);
+
+                    PdfFileSpec xmlSpec = PdfFileSpec.CreateEmbeddedFileSpec(
+                        pdf,
+                        xmlBytes,
+                        "ข้อมูลใบกำกับภาษีอิเล็กทรอนิกส์ (XML)",
+                        "ETDA-invoice.xml",
+                        new PdfName("application/xml"),
+                        null,
+                        null);
+                    pdf.AddFileAttachment("ETDA-invoice.xml", xmlSpec);
+
+                    // 2. แนบไฟล์ CSV พร้อมวางไอคอนคลิปหนีบกระดาษบนหน้ากระดาษ (Annotation)
+                    string csvContent = "No,Item,Price\n1,iText 7.2.6 Course,1500\n2,PDF Guide,450\n";
+                    byte[] csvBytes = Encoding.UTF8.GetBytes(csvContent);
+
+                    PdfFileSpec csvSpec = PdfFileSpec.CreateEmbeddedFileSpec(
+                        pdf,
+                        csvBytes,
+                        "รายการสินค้า (CSV)",
+                        "items-report.csv",
+                        new PdfName("text/csv"),
+                        null,
+                        null);
+                    pdf.AddFileAttachment("items-report.csv", csvSpec);
+
+                    var annot = new PdfFileAttachmentAnnotation(new Rectangle(40, 615, 24, 24), csvSpec)
+                        .SetContents("ดับเบิลคลิกเพื่อเปิดไฟล์ items-report.csv");
+                    pdf.GetFirstPage().AddAnnotation(annot);
+
+                    // แสดงรายละเอียดไฟล์ที่แนบไว้บนหน้าเอกสาร
+                    var box = new Div()
+                        .SetPadding(12)
+                        .SetBackgroundColor(new DeviceRgb(248, 250, 252))
+                        .SetBorder(new SolidBorder(new DeviceRgb(148, 163, 184), 1f));
+                    box.Add(new Paragraph("1. ETDA-invoice.xml (application/xml) — แนบระดับเอกสาร (Document Attachment)").SetFont(bold));
+                    box.Add(new Paragraph("2. items-report.csv (text/csv) — แนบระดับเอกสาร + ไอคอนคลิปหนีบกระดาษด้านล่างซ้าย").SetFont(bold));
+                    doc.Add(box);
+
+                    doc.ShowTextAligned(new Paragraph("← คลิกไอคอนไฟล์แนบ (items-report.csv) ที่ตำแหน่งนี้ใน Adobe Reader"),
+                        74, 622, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                }
+                return ms.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"File Attachment (แนบไฟล์ใน PDF)","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการแนบไฟล์ XML และ CSV ด้วย PdfFileSpec"}]}]""",
+            Tip: "การแนบไฟล์ XML ใน PDF (เช่น ETDA-invoice.xml) คือหัวใจของมาตรฐาน PDF/A-3 สำหรับใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax Invoice) ในประเทศไทย"
+        ),
+
+        new LessonItem(
+            Id: "extract-attachment",
+            Order: 28,
+            Module: "Module 7: ฟอร์ม รวม/แยกไฟล์ และเอกสารจริง (Advanced)",
+            Title: "26.2 Extract Attachment (ดึงไฟล์แนบออกจาก PDF)",
+            ThaiSubtitle: "อ่านรายชื่อไฟล์แนบและดึง byte[] / เนื้อหาไฟล์ XML & CSV ออกจาก PDF ด้วย PdfNameTree",
+            Summary: "เรียนรู้การสกัดไฟล์แนบ (Embedded Files) ออกจากเอกสาร PDF ด้วย catalog.GetNameTree(PdfName.EmbeddedFiles) สำหรับระบบรับเอกสารอัตโนมัติ (เช่น อ่าน XML จาก e-Tax Invoice)",
+            ExplanationHtml: """
+                <p>การดึงไฟล์ที่ถูกฝังไว้ใน PDF ใน <strong>iText Core 7.2.6</strong> ทำได้โดยอ่านโครงสร้าง <code>EmbeddedFiles</code> จาก <code>PdfCatalog</code>:</p>
+                <ol>
+                    <li>เปิดไฟล์ด้วย <code>new PdfDocument(new PdfReader(...))</code></li>
+                    <li>ดึง Name Tree: <code>var names = pdf.GetCatalog().GetNameTree(PdfName.EmbeddedFiles).GetNames();</code></li>
+                    <li>วนลูปอ่าน <code>PdfDictionary</code> ของแต่ละไฟล์ -> เข้าไปที่ <code>PdfName.EF</code> -> ดึง <code>PdfStream</code> (<code>PdfName.UF</code> หรือ <code>PdfName.F</code>)</li>
+                    <li>เรียก <code>stream.GetBytes()</code> เพื่อได้ <code>byte[]</code> ของไฟล์ต้นฉบับที่แตกบีบอัดเรียบร้อยแล้ว!</li>
+                </ol>
+                """,
+            KeyApis: "pdf.GetCatalog().GetNameTree(PdfName.EmbeddedFiles), PdfName.EF, PdfName.UF, PdfStream.GetBytes()",
+            SampleCode: """
+                // บทเรียนที่ 26.2: Extract Attachment - แนบไฟล์ XML/CSV แล้วดึงไฟล์แนบกลับออกมาอ่านเนื้อหา
+                // ขั้นที่ 1: สร้าง PDF ต้นฉบับที่มีไฟล์แนบฝังอยู่ 2 ไฟล์
+                byte[] pdfWithAttachments;
+                using (var srcMs = new MemoryStream())
+                {
+                    using (var w = new PdfWriter(srcMs))
+                    using (var p = new PdfDocument(w))
+                    using (var d = new Document(p, PageSize.A4))
+                    {
+                        d.Add(new Paragraph("PDF with embedded XML & CSV"));
+
+                        var xmlBytes = Encoding.UTF8.GetBytes("<ETaxInvoice><No>INV-2026-0099</No><Total>1500.00</Total></ETaxInvoice>");
+                        var xmlSpec = PdfFileSpec.CreateEmbeddedFileSpec(p, xmlBytes, "e-Tax XML", "ETDA-invoice.xml", new PdfName("application/xml"), null, null);
+                        p.AddFileAttachment("ETDA-invoice.xml", xmlSpec);
+
+                        var csvBytes = Encoding.UTF8.GetBytes("No,Item,Price\n1,iText Core 7.2.6,1500\n2,PDF Handbook,450");
+                        var csvSpec = PdfFileSpec.CreateEmbeddedFileSpec(p, csvBytes, "Items CSV", "items.csv", new PdfName("text/csv"), null, null);
+                        p.AddFileAttachment("items.csv", csvSpec);
+                    }
+                    pdfWithAttachments = srcMs.ToArray();
+                }
+
+                // ขั้นที่ 2: ดึงไฟล์แนบทั้งหมดออกจาก PDF ด้วย PdfName.EmbeddedFiles
+                var extractedFiles = new List<(string FileName, int SizeBytes, string Content)>();
+                using (var readerPdf = new PdfDocument(new PdfReader(new MemoryStream(pdfWithAttachments))))
+                {
+                    var nameTree = readerPdf.GetCatalog().GetNameTree(PdfName.EmbeddedFiles);
+                    foreach (var entry in nameTree.GetNames())
+                    {
+                        if (entry.Value is PdfDictionary fileSpec)
+                        {
+                            string fileName = fileSpec.GetAsString(PdfName.UF)?.ToUnicodeString()
+                                ?? fileSpec.GetAsString(PdfName.F)?.GetValue()
+                                ?? entry.Key;
+
+                            var efDict = fileSpec.GetAsDictionary(PdfName.EF);
+                            PdfStream stream = efDict?.GetAsStream(PdfName.UF) ?? efDict?.GetAsStream(PdfName.F);
+                            if (stream != null)
+                            {
+                                byte[] bytes = stream.GetBytes(); // แตกบีบอัดให้อัตโนมัติ!
+                                extractedFiles.Add((fileName, bytes.Length, Encoding.UTF8.GetString(bytes)));
+                            }
+                        }
+                    }
+                }
+
+                // ขั้นที่ 3: สร้างเอกสารสรุปผลไฟล์ที่ดึงออกมาได้ทั้งหมด
+                var outMs = new MemoryStream();
+                using (var writer = new PdfWriter(outMs))
+                using (var pdf = new PdfDocument(writer))
+                using (var doc = new Document(pdf, PageSize.A4))
+                {
+                    var regular = CreateThaiFont();
+                    var bold = CreateThaiBoldFont();
+                    doc.SetFont(regular).SetFontSize(12.5f);
+
+                    doc.Add(new Paragraph("บทเรียนที่ 26.2: ผลการดึงไฟล์แนบออกจาก PDF (Extract Attachment)")
+                        .SetFont(bold).SetFontSize(18).SetFontColor(new DeviceRgb(30, 64, 175)).SetMarginBottom(8));
+                    doc.Add(new Paragraph($"ตรวจพบและดึงไฟล์แนบออกมาได้ทั้งหมด {extractedFiles.Count} ไฟล์:").SetMarginBottom(12));
+
+                    foreach (var (name, size, content) in extractedFiles)
+                    {
+                        var card = new Div()
+                            .SetPadding(12)
+                            .SetMarginBottom(12)
+                            .SetBackgroundColor(new DeviceRgb(240, 253, 244))
+                            .SetBorder(new SolidBorder(new DeviceRgb(22, 163, 74), 1.2f));
+                        card.Add(new Paragraph($"📎 ชื่อไฟล์: {name}  ({size} bytes)")
+                            .SetFont(bold).SetFontColor(new DeviceRgb(21, 128, 61)));
+                        card.Add(new Paragraph("เนื้อหาที่สกัดได้:\n" + content)
+                            .SetFontSize(11).SetFontColor(new DeviceRgb(30, 41, 59)).SetMarginTop(4));
+                        doc.Add(card);
+                    }
+                }
+                return outMs.ToArray();
+                """,
+            DefaultRichTextJson: """[{"type":"heading","headingLevel":2,"align":"left","runs":[{"text":"Extract Attachment (ดึงไฟล์แนบจาก PDF)","bold":true}]},{"type":"paragraph","align":"left","runs":[{"text":"สลับไปที่ C# Code Editor เพื่อดูการดึงไฟล์แนบ XML/CSV ออกจาก PDF ด้วย GetNameTree(PdfName.EmbeddedFiles)"}]}]""",
+            Tip: "ควรเช็ก PdfName.UF (Unicode Filename) ก่อนแล้วค่อย fallback ไป PdfName.F เสมอ เพื่อรองรับชื่อไฟล์แนบที่เป็นภาษาไทยหรืออักขระพิเศษ"
         )
     };
 
