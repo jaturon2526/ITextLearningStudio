@@ -9,6 +9,11 @@ obj/
 # Auto-generated demo certificate (recreated on startup)
 Assets/Certs/*.p12
 
+# Commercial iText License keys & local usage reports (NEVER commit!)
+Assets/License/*.json
+Assets/License/*.xml
+Assets/License/reports/
+
 # OS files
 .DS_Store
 Thumbs.db

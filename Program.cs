@@ -5,6 +5,7 @@ using ITextLearningStudio.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSingleton<LicenseService>();
 builder.Services.AddSingleton<FontService>();
 builder.Services.AddSingleton<CertGeneratorService>();
 builder.Services.AddSingleton<RichTextPdfService>();
@@ -13,7 +14,8 @@ builder.Services.AddSingleton<CurriculumRepository>();
 
 var app = builder.Build();
 
-// Ensure demo.p12 is generated on startup
+// Initialize iText License + Local Reporting (Offline) & demo.p12 on startup
+app.Services.GetRequiredService<LicenseService>();
 app.Services.GetRequiredService<CertGeneratorService>().EnsureDemoCertificate();
 
 app.UseDefaultFiles();
@@ -22,7 +24,16 @@ app.UseStaticFiles();
 // 1. Get all lessons, quizzes, and solutions
 app.MapGet("/api/curriculum", (CurriculumRepository repo) => Results.Ok(repo.GetCurriculum()));
 
-// 2. Demo .p12 certificate info
+// 2. Demo .p12 certificate info & License info
+app.MapGet("/api/license/info", (LicenseService license) => Results.Ok(new
+{
+    loaded = license.IsLicenseLoaded,
+    fileName = license.LoadedFileName,
+    licenseDirectory = license.LicenseDirectory,
+    localReportsDirectory = license.LocalReportsDirectory,
+    status = license.StatusMessage
+}));
+
 app.MapGet("/api/cert/info", (CertGeneratorService certs) => Results.Ok(new
 {
     fileName = "demo.p12",

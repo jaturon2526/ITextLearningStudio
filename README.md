@@ -27,4 +27,12 @@ dotnet watch run --urls http://localhost:5088
 
 เปิดเบราว์เซอร์ไปที่ `http://localhost:5088`
 
+## การตั้งค่า iText License & `pdfCalligraph` (ภาษาไทย + Offline Local Reporting)
+โปรเจ็คนี้ติดตั้ง `itext7.pdfcalligraph` (`3.0.2`) เพื่อรองรับการวางสระและวรรณยุกต์ภาษาไทยอย่างถูกต้อง และตั้งค่า **Local Reporting** เพื่อไม่ให้เชื่อมต่อออกอินเทอร์เน็ต:
+
+1. นำไฟล์ License Key ของ iText (`.json`) ไปวางไว้ที่โฟลเดอร์ `Assets/License/` (ชื่อไฟล์ `.json` อะไรก็ได้ ระบบจะโหลดอัตโนมัติตอนสตาร์ท)
+2. ระบบจะเรียก `LicenseKeyReportingConfigurer.UseLocalReporting("Assets/License/reports")` ก่อนโหลด License เพื่อเก็บ Usage Report แบบ Offline ในเครื่อง
+3. ตรวจสอบสถานะ License ได้ที่ `GET http://localhost:5088/api/license/info`
+4. ไฟล์ `Assets/License/*.json`, `*.xml` และ `Assets/License/reports/` ถูกเพิ่มไว้ใน `.gitignore` แล้วเพื่อความปลอดภัย
+
 > **หมายเหตุ:** ระบบจะสร้างไฟล์ใบรับรองทดสอบ `Assets/Certs/demo.p12` (รหัสผ่าน `123456`) ให้อัตโนมัติตอนสตาร์ทแอป

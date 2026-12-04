@@ -556,37 +556,37 @@ public class CurriculumRepository
                         .SetFont(bold).SetFontSize(18).SetFontColor(new DeviceRgb(30, 64, 175)));
                     doc.Add(new Paragraph("กรอบสี่เหลี่ยมด้านล่างจำลองช่องแบบฟอร์มกระดาษ และใช้ SetFixedPosition() วางข้อมูลลงตรงช่องเป๊ะๆ"));
 
-                    // วาดกรอบช่องแบบฟอร์มจำลองด้วย PdfCanvas
+                    // วาดกรอบช่องแบบฟอร์มจำลองด้วย PdfCanvas (ความสูง 64pt ให้ข้อความอยู่กลางช่องไม่ชิดเส้นขอบ)
                     var canvas = new PdfCanvas(pdf.GetFirstPage());
                     canvas.SaveState()
                           .SetStrokeColor(new DeviceRgb(148, 163, 184))
                           .SetLineWidth(1f)
-                          .Rectangle(40, 640, 240, 50)
-                          .Rectangle(300, 640, 255, 50)
-                          .Rectangle(40, 560, 515, 60)
+                          .Rectangle(40, 625, 245, 64)
+                          .Rectangle(300, 625, 255, 64)
+                          .Rectangle(40, 540, 515, 68)
                           .Stroke()
                           .RestoreState();
 
-                    // วางข้อความลงพิกัด (x, y) ที่แน่นอนด้วย SetFixedPosition(page, left, bottom, width)
-                    doc.Add(new Paragraph("ช่องที่ 1 (x=50, y=655)\nชื่อ-สกุล: นายสมชาย ใจดี")
-                        .SetFont(bold).SetFontSize(12)
-                        .SetFixedPosition(1, 50, 648, 220));
+                    // วางข้อความลงพิกัด (x, y) ภายในแต่ละช่องด้วย SetFixedPosition(page, left, bottom, width)
+                    doc.Add(new Paragraph("ช่องที่ 1 (x=50, y=640)\nชื่อ-สกุล: นายสมชาย ใจดี")
+                        .SetFont(bold).SetFontSize(12).SetMargin(0)
+                        .SetFixedPosition(1, 50, 640, 225));
 
-                    doc.Add(new Paragraph("ช่องที่ 2 (x=310, y=655)\nเลขประจำตัวผู้เสียภาษี: 1-1002-00345-67-8")
-                        .SetFont(bold).SetFontSize(12).SetFontColor(new DeviceRgb(30, 64, 175))
-                        .SetFixedPosition(1, 310, 648, 235));
+                    doc.Add(new Paragraph("ช่องที่ 2 (x=310, y=640)\nเลขผู้เสียภาษี: 1-1002-00345-67-8")
+                        .SetFont(bold).SetFontSize(12).SetFontColor(new DeviceRgb(30, 64, 175)).SetMargin(0)
+                        .SetFixedPosition(1, 310, 640, 235));
 
-                    doc.Add(new Paragraph("ช่องที่ 3 (x=50, y=575): ที่อยู่ 99/1 ถนนสุขุมวิท แขวงคลองตัน เขตคลองเตย กรุงเทพมหานคร 10110")
-                        .SetFontSize(12)
-                        .SetFixedPosition(1, 50, 570, 495));
+                    doc.Add(new Paragraph("ช่องที่ 3 (x=50, y=560)\nที่อยู่: 99/1 ถนนสุขุมวิท แขวงคลองตัน เขตคลองเตย กรุงเทพมหานคร 10110")
+                        .SetFontSize(12).SetMargin(0)
+                        .SetFixedPosition(1, 50, 558, 495));
 
                     // ป้ายตราประทับมุมขวาล่าง
                     var stamp = new Div()
-                        .SetFixedPosition(1, 390, 470, 165)
+                        .SetFixedPosition(1, 390, 460, 165)
                         .SetPadding(8)
                         .SetBorder(new SolidBorder(new DeviceRgb(220, 38, 38), 2f))
                         .SetTextAlignment(TextAlignment.CENTER)
-                        .Add(new Paragraph("APPROVED / อนุมัติแล้ว").SetFont(bold).SetFontColor(new DeviceRgb(220, 38, 38)));
+                        .Add(new Paragraph("APPROVED / อนุมัติแล้ว").SetFont(bold).SetMargin(0).SetFontColor(new DeviceRgb(220, 38, 38)));
                     doc.Add(stamp);
                 }
                 return ms.ToArray();
@@ -1669,13 +1669,13 @@ public class CurriculumRepository
                 <p>iText 7.2.6 รองรับการนำทางในเอกสารครบ 3 แบบ:</p>
                 <ul>
                     <li><code>new Link("ข้อความ", PdfAction.CreateURI("https://..."))</code> — ลิงก์เปิดเว็บไซต์</li>
-                    <li><code>PdfAction.CreateGoTo(PdfExplicitDestination.CreateFit(page))</code> — ลิงก์กระโดดข้ามหน้าภายในไฟล์</li>
-                    <li><code>pdf.GetOutlines(false).AddOutline("ชื่อบท")</code> — สารบัญ Bookmark ด้านข้างของ PDF Reader</li>
+                    <li><code>SetDestination("sec3")</code> + <code>PdfAction.CreateGoTo("sec3")</code> — ลิงก์กระโดดข้ามหน้าภายในไฟล์แบบ Named Destination</li>
+                    <li><code>pdf.GetOutlines(false).AddOutline("ชื่อบท")</code> — สารบัญ Bookmark ด้านซ้าย (รองรับหัวข้อย่อยซ้อนกัน, ตัวหนา/สี และสั่งเปิดแถบอัตโนมัติด้วย <code>pdf.GetCatalog().SetPageMode(PdfName.UseOutlines)</code>)</li>
                 </ul>
                 """,
-            KeyApis: "new Link(), PdfAction.CreateURI(), PdfAction.CreateGoTo(), pdf.GetOutlines(), AddOutline()",
+            KeyApis: "new Link(), PdfAction.CreateURI(), SetDestination(), pdf.GetOutlines(), AddOutline(), SetPageMode(PdfName.UseOutlines)",
             SampleCode: """
-                // บทเรียนที่ 19: Link & Bookmark (URI Link, Internal GoTo Link, PdfOutline)
+                // บทเรียนที่ 19: Link, Named Destination & Nested Bookmark Outline
                 var ms = new MemoryStream();
                 using (var writer = new PdfWriter(ms))
                 using (var pdf = new PdfDocument(writer))
@@ -1685,7 +1685,10 @@ public class CurriculumRepository
                     var bold = CreateThaiBoldFont();
                     doc.SetFont(regular).SetFontSize(13);
 
-                    doc.Add(new Paragraph("บทเรียนที่ 19: ลิงก์ (Link) และสารบัญ (Bookmark / Outline)")
+                    // สั่งให้ PDF Viewer เปิดแถบ Bookmark/Outline ด้านซ้ายอัตโนมัติเมื่อเปิดไฟล์!
+                    pdf.GetCatalog().SetPageMode(PdfName.UseOutlines);
+
+                    doc.Add(new Paragraph("บทเรียนที่ 19: ลิงก์ (Link) และสารบัญ Bookmark (PdfOutline)")
                         .SetFont(bold).SetFontSize(18).SetMarginBottom(12));
 
                     // 1. External URI Link
@@ -1693,28 +1696,47 @@ public class CurriculumRepository
                         PdfAction.CreateURI("https://itextpdf.com"))
                         .SetFontColor(new DeviceRgb(37, 99, 235))
                         .SetUnderline();
-                    doc.Add(new Paragraph("ลิงก์ภายนอก: ").Add(extLink).SetMarginBottom(10));
+                    doc.Add(new Paragraph("1. ลิงก์ภายนอก (URI): ").Add(extLink).SetMarginBottom(8));
 
-                    // สร้างหน้าที่ 2 และ 3 เพื่อเชื่อม GoTo Link + Bookmark
+                    // 2. Internal Link แบบ Named Destination (กระโดดไปหน้า 3)
+                    var jumpToCh3 = new Link("คลิกเพื่อกระโดดไปบทที่ 3 (Named Destination) →",
+                        PdfAction.CreateGoTo("chapter3"))
+                        .SetFont(bold).SetFontColor(new DeviceRgb(5, 150, 105)).SetUnderline();
+                    doc.Add(new Paragraph("2. ลิงก์ข้ามหน้า (GoTo): ").Add(jumpToCh3).SetMarginBottom(10));
+
+                    doc.Add(new Paragraph("3. ดูแถบ Document Outline / Bookmarks ด้านซ้ายของ PDF Viewer เพื่อคลิกสลับหน้า 1, 2, 2.1 และ 3")
+                        .SetFontColor(ColorConstants.GRAY));
+
+                    // หน้าที่ 2
                     doc.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
                     doc.Add(new Paragraph("บทที่ 2: รายละเอียดเพิ่มเติม (หน้าที่ 2)").SetFont(bold).SetFontSize(16));
-                    doc.Add(new Paragraph("คุณกระโดดมาที่หน้านี้ผ่าน Internal Link หรือ Bookmark Outline!"));
+                    doc.Add(new Paragraph("หัวข้อย่อย 2.1: ตัวอย่างการสร้าง Nested Bookmark ซ้อนใต้บทที่ 2").SetMarginTop(12));
 
+                    // หน้าที่ 3 (กำหนด Named Destination ชื่อ "chapter3")
                     doc.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
-                    doc.Add(new Paragraph("บทที่ 3: บทสรุป (หน้าที่ 3)").SetFont(bold).SetFontSize(16));
+                    doc.Add(new Paragraph("บทที่ 3: บทสรุป (หน้าที่ 3)")
+                        .SetFont(bold).SetFontSize(16)
+                        .SetDestination("chapter3"));
+                    doc.Add(new Paragraph("คุณกระโดดมาที่หน้านี้ผ่าน Named Destination ('chapter3') หรือแถบ Bookmark!"));
 
-                    // 2. เพิ่ม Internal GoTo Link บนหน้า 1 เพื่อกระโดดไปหน้า 2
-                    var goToPage2 = PdfAction.CreateGoTo(PdfExplicitDestination.CreateFit(pdf.GetPage(2)));
-                    var internalLink = new Link("คลิกเพื่อกระโดดไปหน้าที่ 2 ทันที →", goToPage2)
-                        .SetFont(bold).SetFontColor(new DeviceRgb(5, 150, 105)).SetUnderline();
-                    doc.ShowTextAligned(new Paragraph("ลิงก์ภายในเอกสาร: ").Add(internalLink),
-                        40, 680, 1, TextAlignment.LEFT, VerticalAlignment.TOP, 0);
-
-                    // 3. สร้างสารบัญ Bookmark (Outline) ด้านซ้ายของ PDF Viewer
+                    // 3. สร้างสารบัญ Bookmark (Outline) แบบมีหัวข้อหลัก + หัวข้อย่อย + ตัวหนา/สี
                     PdfOutline root = pdf.GetOutlines(false);
-                    root.AddOutline("หน้า 1: หน้าหลักและลิงก์").AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(1)));
-                    root.AddOutline("หน้า 2: รายละเอียดเพิ่มเติม").AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(2)));
-                    root.AddOutline("หน้า 3: บทสรุป").AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(3)));
+
+                    PdfOutline ch1 = root.AddOutline("1. หน้าหลักและลิงก์");
+                    ch1.AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(1)));
+                    ch1.SetStyle(PdfOutline.FLAG_BOLD);
+
+                    PdfOutline ch2 = root.AddOutline("2. รายละเอียดเพิ่มเติม");
+                    ch2.AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(2)));
+                    ch2.SetColor(new DeviceRgb(30, 64, 175));
+                    // หัวข้อย่อย (Nested Bookmark) ใต้บทที่ 2
+                    PdfOutline ch2Sub = ch2.AddOutline("2.1 ตัวอย่าง Nested Bookmark");
+                    ch2Sub.AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(2)));
+
+                    PdfOutline ch3 = root.AddOutline("3. บทสรุป (Named Destination)");
+                    ch3.AddDestination(PdfExplicitDestination.CreateFit(pdf.GetPage(3)));
+                    ch3.SetStyle(PdfOutline.FLAG_BOLD);
+                    ch3.SetColor(new DeviceRgb(5, 150, 105));
                 }
                 return ms.ToArray();
                 """,
