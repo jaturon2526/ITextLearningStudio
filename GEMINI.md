@@ -16,11 +16,16 @@ description: Project architecture, iText Core 7.2.6 (.NET) invariants, Roslyn sc
   `signer.SignDetached(pks, chain, null, null, null, 0, PdfSigner.CryptoStandard.CMS);`
 - **Canvas Watermarks:** The 7-argument `Canvas.ShowTextAligned(..., pageNumber, ...)` overload requires `new Paragraph(text)` as the first argument, not a bare `string`.
 - **Stream Flushing Before Re-reading:** When chaining PDF generation into `PdfReader` (for Decrypt or Digital Sign), close/dispose `Document`, `PdfDocument`, and `PdfWriter` **before** calling `memoryStream.ToArray()`; otherwise iText throws `Trailer not found`.
+- **Thai Text in Digital Signatures & AcroForms:** Default signature appearance uses Helvetica (drops Thai characters). Always call `SetLayer2Font(CreateThaiFont())` on `PdfSignatureAppearance` and pass `thaiFont` into `form.GetField(name).SetValue(value, thaiFont, size)` before `FlattenFields()`.
+- **Multi-Signing (Sequential Signatures):** Always use `new StampingProperties().UseAppendMode()`, `PdfSigner.NOT_CERTIFIED`, unique field names, and a fresh `PdfFont` per `PdfSigner` so previous signatures remain valid.
+- **Thai QR Codes (`BarcodeQRCode`):** Pass `new Dictionary<EncodeHintType, object> { { EncodeHintType.CHARACTER_SET, "UTF-8" } }` (from `iText.Barcodes.Qrcode`); without it, Thai text encodes as `????`.
+- **Watermarks (Over vs Behind):** Use `page.NewContentStreamAfter()` for foreground watermarks and `page.NewContentStreamBefore()` for background watermarks behind text/boxes.
 
 ## Roslyn C# Script Rules (`CurriculumRepository.cs` & `RoslynRunnerService.cs`)
 - **No Top-Level `using var`:** Roslyn C# Scripting rejects top-level `using var x = ...;` with `CS1002: ; expected`. Use `var ms = new MemoryStream();` or block-scoped `using (var x = ...) { ... }` in all lesson, quiz starter, and solution scripts.
 - Every runnable script must return `byte[]` (e.g. `return ms.ToArray();`).
-- Available globals from `PdfScriptGlobals`: `CreateThaiFont()`, `CreateThaiBoldFont()`, `CreateThaiItalicFont()`, `CreateThaiBoldItalicFont()`, `FontRegularPath`, `DemoP12Path`, `DemoP12Password`, `GetActiveP12Bytes()`, `GetActiveP12Password()`.
+- Available globals from `PdfScriptGlobals`: `CreateThaiFont()`, `CreateThaiBoldFont()`, `CreateThaiItalicFont()`, `CreateThaiBoldItalicFont()`, `FontRegularPath`, `SampleLogoPath`, `SampleSignaturePath`, `DemoP12Path`, `DemoP12Password`, `GetActiveP12Bytes()`, `GetActiveP12Password()`.
+- **Avoid `Path` Ambiguity:** In `RoslynRunnerService.cs` and scripts, qualify `System.IO.Path` when `iText.Kernel.Geom` is imported (because `iText.Kernel.Geom.Path` exists).
 
 ## Frontend Conventions (`wwwroot/`)
 - Maintain the 2-column layout: Left Sidebar (`บทเรียนหลัก`, `แบบทดสอบ`, `เฉลย`) + Right Split Playground (Editor + Live PDF Preview `<iframe>`).
