@@ -11,7 +11,8 @@ const state = {
     originalCode: '',
     extraBlocks: [], // inserted DIV or Table blocks in Rich Text mode
     quizAnswers: {},
-    theme: 'dark'
+    theme: 'dark',
+    isEditorFullscreen: false
 };
 
 // ==================== INITIALIZATION ====================
@@ -58,6 +59,7 @@ function initMonaco() {
 
         // Ctrl+Enter / Cmd+Enter to run code immediately
         state.monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+            if (state.isEditorFullscreen) setEditorFullscreen(false);
             runActiveMode();
         });
 
@@ -103,7 +105,21 @@ function bindUIEvents() {
     });
 
     // Run button
-    document.getElementById('runBtn').addEventListener('click', () => runActiveMode());
+    document.getElementById('runBtn').addEventListener('click', () => {
+        if (state.isEditorFullscreen) setEditorFullscreen(false);
+        runActiveMode();
+    });
+
+    // Fullscreen toggle for Editor pane
+    document.getElementById('toggleFullscreenEditorBtn').addEventListener('click', () => {
+        setEditorFullscreen(!state.isEditorFullscreen);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.isEditorFullscreen) {
+            setEditorFullscreen(false);
+        }
+    });
     document.getElementById('resetCodeBtn').addEventListener('click', () => {
         if (state.monacoEditor && state.originalCode) {
             state.monacoEditor.setValue(state.originalCode);
@@ -205,6 +221,28 @@ function switchEditorMode(mode) {
     document.getElementById('syncCodeBtn').classList.toggle('hidden', mode !== 'richtext');
     document.getElementById('resetCodeBtn').classList.toggle('hidden', mode !== 'code');
     document.getElementById('runBtn').classList.toggle('hidden', mode === 'decrypt');
+    if (mode === 'code' && state.monacoEditor) {
+        setTimeout(() => state.monacoEditor.layout(), 0);
+    }
+}
+
+function setEditorFullscreen(enabled) {
+    state.isEditorFullscreen = enabled;
+    const pane = document.getElementById('editorPane');
+    const btn = document.getElementById('toggleFullscreenEditorBtn');
+    pane.classList.toggle('fullscreen', enabled);
+    if (enabled) {
+        btn.textContent = '↩ คืนสู่หน้าจอเดิม';
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-restore');
+    } else {
+        btn.textContent = '⛶ ขยายเต็มจอ';
+        btn.classList.remove('btn-restore');
+        btn.classList.add('btn-secondary');
+    }
+    if (state.monacoEditor) {
+        setTimeout(() => state.monacoEditor.layout(), 20);
+    }
 }
 
 // ==================== SIDEBAR RENDERING ====================

@@ -65,7 +65,7 @@
             <!-- Split Playground: Editor (Left) + Live PDF Preview (Right) -->
             <section class="playground-split">
                 <!-- EDITOR PANE -->
-                <div class="editor-pane">
+                <div class="editor-pane" id="editorPane">
                     <div class="pane-toolbar">
                         <div class="mode-tabs">
                             <button class="mode-tab active" data-mode="code" id="tabModeCode">
@@ -83,6 +83,9 @@
                                 แปลงเป็นโค้ด C# →
                             </button>
                             <button id="resetCodeBtn" class="btn btn-ghost btn-sm" title="คืนค่าโค้ดต้นฉบับของบทเรียน">รีเซ็ต</button>
+                            <button id="toggleFullscreenEditorBtn" class="btn btn-secondary btn-sm" title="ขยายเต็มหน้าจอ / คืนสู่หน้าจอเดิม (กด Esc เพื่อออก)">
+                                ⛶ ขยายเต็มจอ
+                            </button>
                             <button id="runBtn" class="btn btn-primary">
                                 ▶ รัน / สร้างไฟล์ PDF
                             </button>

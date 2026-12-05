@@ -340,6 +340,24 @@ html, body {
     border-right: 1px solid var(--border);
 }
 
+.editor-pane.fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg-app);
+    border-right: none;
+}
+
+.btn-restore {
+    background: var(--warning);
+    color: #0f172a;
+}
+.btn-restore:hover {
+    filter: brightness(1.08);
+}
+
 .pane-toolbar {
     display: flex;
     align-items: center;

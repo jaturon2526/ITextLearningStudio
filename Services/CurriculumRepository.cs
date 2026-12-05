@@ -1818,15 +1818,20 @@ public class CurriculumRepository
             Id: "vector-canvas",
             Order: 21,
             Module: "Module 6: สื่อ กราฟิก และบาร์โค้ด (Media & Barcodes)",
-            Title: "21. Vector Graphics (วาดรูปทรงด้วย PdfCanvas)",
-            ThaiSubtitle: "วาดเส้นตรง เส้นประ สี่เหลี่ยมมุมมน วงกลม และกราฟแท่งด้วยพิกัด X/Y",
-            Summary: "เข้าใจระบบพิกัดของ PDF (จุดเริ่มต้น 0,0 อยู่มุมซ้ายล่าง) และการใช้ PdfCanvas วาดกราฟิกและแผนภูมิอย่างอิสระ",
+            Title: "21. Vector Graphics (กราฟ, โดนัท, Bézier & Flowchart)",
+            ThaiSubtitle: "วาด Bar Chart, Donut Chart, Line/Area Chart, Bézier Curve, รูปดาว และผังงานด้วย PdfCanvas",
+            Summary: "เจาะลึกความสามารถของ PdfCanvas ในการวาดกราฟิก Vector คมชัดทุกขนาด: รูปทรงโปร่งแสง, กราฟแท่ง, กราฟโดนัท, กราฟเส้น+พื้นที่, เส้นโค้ง Bézier, รูปดาว Polygon และผังงานพร้อมลูกศร",
             ExplanationHtml: """
-                <p>ใน PDF จุดกำเนิด <code>(x=0, y=0)</code> อยู่ที่ <strong>มุมซ้ายล่าง</strong> ของหน้ากระดาษ เราสามารถใช้ <code>PdfCanvas</code> วาดรูปทรงเรขาคณิต เส้นคั่น วงกลม หรือแผนภูมิแท่งได้แม่นยำระดับพอยต์</p>
+                <p>ใน PDF จุดกำเนิด <code>(x=0, y=0)</code> อยู่ที่ <strong>มุมซ้ายล่าง</strong> <code>PdfCanvas</code> สามารถวาดกราฟิก Vector ได้หลากหลายระดับ Infographic:</p>
+                <ul>
+                    <li><strong>รูปทรง &amp; ความโปร่งแสง:</strong> <code>RoundRectangle()</code>, <code>Circle()</code> + <code>PdfExtGState.SetFillOpacity()</code></li>
+                    <li><strong>แผนภูมิธุรกิจ:</strong> Bar Chart, Donut/Pie Chart (คำนวณพิกัดมุมด้วย <code>Math.Cos</code>/<code>Math.Sin</code>) และ Line/Area Chart</li>
+                    <li><strong>เส้นโค้ง &amp; ผังงาน:</strong> <code>CurveTo()</code> (Cubic Bézier), Polygon (รูปดาว 5 แฉก) และกล่อง Flowchart พร้อมหัวลูกศร</li>
+                </ul>
                 """,
-            KeyApis: "PdfCanvas, MoveTo(), LineTo(), RoundRectangle(), Circle(), FillStroke(), SetLineDash()",
+            KeyApis: "PdfCanvas, RoundRectangle(), Circle(), CurveTo(), ClosePathFillStroke(), SetLineDash(), PdfExtGState",
             SampleCode: """
-                // บทเรียนที่ 21: Vector Graphics - วาดเส้น รูปทรง และกราฟแท่งด้วย PdfCanvas
+                // บทเรียนที่ 21: Vector Graphics Showcase (2 หน้า — 6 ตัวอย่างกราฟิก Vector ด้วย PdfCanvas)
                 var ms = new MemoryStream();
                 using (var writer = new PdfWriter(ms))
                 using (var pdf = new PdfDocument(writer))
@@ -1834,53 +1839,171 @@ public class CurriculumRepository
                 {
                     var regular = CreateThaiFont();
                     var bold = CreateThaiBoldFont();
-                    doc.SetFont(regular).SetFontSize(13);
+                    doc.SetFont(regular).SetFontSize(12);
 
-                    doc.Add(new Paragraph("บทเรียนที่ 21: การวาดกราฟิกด้วย PdfCanvas (พิกัด X, Y)")
-                        .SetFont(bold).SetFontSize(18));
-                    doc.Add(new Paragraph("จุด (0, 0) ของ PDF อยู่มุมซ้ายล่าง • ตัวอย่างด้านล่างวาดกราฟแท่งและรูปทรง Vector"));
+                    // ==================== หน้า 1: Shapes + Bar Chart + Donut Chart ====================
+                    doc.Add(new Paragraph("บทเรียนที่ 21 (หน้า 1/2): รูปทรงโปร่งแสง, กราฟแท่ง และกราฟโดนัท")
+                        .SetFont(bold).SetFontSize(17).SetFontColor(new DeviceRgb(30, 64, 175)));
 
-                    var page = pdf.GetFirstPage();
-                    var canvas = new PdfCanvas(page);
+                    var page1 = pdf.GetFirstPage();
+                    var c1 = new PdfCanvas(page1);
 
-                    // 1. วาดเส้นประคั่นแนวนอน
-                    canvas.SaveState()
-                          .SetStrokeColor(new DeviceRgb(148, 163, 184))
-                          .SetLineWidth(1.2f)
-                          .SetLineDash(5, 4)
-                          .MoveTo(40, 745).LineTo(555, 745).Stroke()
-                          .RestoreState();
+                    // 1. วงกลมโปร่งแสงซ้อนกัน (Venn Diagram ด้วย PdfExtGState)
+                    doc.ShowTextAligned(new Paragraph("1. วงกลมโปร่งแสง (Opacity + RoundRect)").SetFont(bold).SetFontSize(11), 40, 745, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    c1.SaveState()
+                      .SetFillColor(new DeviceRgb(248, 250, 252)).SetStrokeColor(new DeviceRgb(203, 213, 225)).SetLineWidth(1f)
+                      .RoundRectangle(40, 610, 230, 128, 10).FillStroke()
+                      .SetExtGState(new PdfExtGState().SetFillOpacity(0.55f))
+                      .SetFillColor(new DeviceRgb(59, 130, 246)).Circle(125, 675, 42).Fill()
+                      .SetFillColor(new DeviceRgb(236, 72, 153)).Circle(175, 675, 42).Fill()
+                      .SetFillColor(new DeviceRgb(16, 185, 129)).Circle(150, 642, 34).Fill()
+                      .RestoreState();
 
-                    // 2. วาดกรอบสี่เหลี่ยมมุมมน + วงกลม
-                    canvas.SaveState()
-                          .SetFillColor(new DeviceRgb(239, 246, 255))
-                          .SetStrokeColor(new DeviceRgb(37, 99, 235))
-                          .SetLineWidth(1.5f)
-                          .RoundRectangle(40, 620, 220, 100, 10)
-                          .FillStroke()
-                          .SetFillColor(new DeviceRgb(59, 130, 246))
-                          .Circle(95, 670, 28)
-                          .Fill()
-                          .RestoreState();
+                    // 2. Bar Chart (กราฟแท่ง + เส้น Grid + ตัวเลขกำกับ)
+                    doc.ShowTextAligned(new Paragraph("2. กราฟแท่งรายไตรมาส (Bar Chart)").SetFont(bold).SetFontSize(11), 300, 745, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    float bx = 310, by = 625;
+                    c1.SaveState();
+                    // เส้น Grid ประแนวนอน
+                    c1.SetStrokeColor(new DeviceRgb(226, 232, 240)).SetLineWidth(0.7f).SetLineDash(3, 3);
+                    for (int g = 1; g <= 4; g++)
+                        c1.MoveTo(bx, by + g * 25).LineTo(bx + 235, by + g * 25);
+                    c1.Stroke();
+                    // แกน X, Y
+                    c1.SetLineDash(0).SetStrokeColor(ColorConstants.DARK_GRAY).SetLineWidth(1f)
+                      .MoveTo(bx, by).LineTo(bx + 235, by)
+                      .MoveTo(bx, by).LineTo(bx, by + 110).Stroke();
 
-                    // 3. วาดกราฟแท่งง่ายๆ (Bar Chart)
-                    float baseX = 310, baseY = 625;
-                    canvas.SaveState().SetStrokeColor(ColorConstants.DARK_GRAY).SetLineWidth(1f)
-                          .MoveTo(baseX, baseY).LineTo(baseX + 230, baseY)
-                          .MoveTo(baseX, baseY).LineTo(baseX, baseY + 100).Stroke();
-
-                    int[] values = { 45, 78, 62, 92 };
-                    DeviceRgb[] colors = {
+                    int[] barVals = { 48, 82, 65, 96 };
+                    string[] quarters = { "Q1", "Q2", "Q3", "Q4" };
+                    DeviceRgb[] palette = {
                         new DeviceRgb(59, 130, 246), new DeviceRgb(16, 185, 129),
                         new DeviceRgb(245, 158, 11), new DeviceRgb(139, 92, 246)
                     };
-                    for (int i = 0; i < values.Length; i++)
+                    for (int i = 0; i < barVals.Length; i++)
                     {
-                        canvas.SetFillColor(colors[i])
-                              .Rectangle(baseX + 20 + i * 50, baseY + 1, 32, values[i])
-                              .Fill();
+                        float xPos = bx + 22 + i * 52;
+                        c1.SetFillColor(palette[i]).Rectangle(xPos, by + 1, 32, barVals[i]).Fill();
+                        doc.ShowTextAligned(new Paragraph(barVals[i].ToString()).SetFont(bold).SetFontSize(9), xPos + 16, by + barVals[i] + 4, 1, TextAlignment.CENTER, VerticalAlignment.BOTTOM, 0);
+                        doc.ShowTextAligned(new Paragraph(quarters[i]).SetFontSize(9), xPos + 16, by - 13, 1, TextAlignment.CENTER, VerticalAlignment.BOTTOM, 0);
                     }
-                    canvas.RestoreState();
+                    c1.RestoreState();
+
+                    // 3. Donut / Pie Chart (กราฟโดนัทแบ่งสัดส่วน 4 หมวด)
+                    doc.ShowTextAligned(new Paragraph("3. กราฟโดนัท (Donut / Pie Chart ด้วย Polygon Arc)").SetFont(bold).SetFontSize(12), 40, 560, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    double[] slices = { 40, 25, 20, 15 };
+                    string[] sliceNames = { "Web App (40%)", "Mobile App (25%)", "Desktop (20%)", "API/CLI (15%)" };
+                    float cx = 160, cy = 445, outerR = 88, innerR = 46;
+                    double startDeg = 90;
+
+                    c1.SaveState();
+                    for (int s = 0; s < slices.Length; s++)
+                    {
+                        double sweep = slices[s] / 100.0 * 360.0;
+                        int steps = Math.Max(12, (int)(sweep / 3));
+                        c1.SetFillColor(palette[s]).MoveTo(cx, cy);
+                        for (int k = 0; k <= steps; k++)
+                        {
+                            double rad = (startDeg - sweep * k / steps) * Math.PI / 180.0;
+                            c1.LineTo(cx + outerR * Math.Cos(rad), cy + outerR * Math.Sin(rad));
+                        }
+                        c1.ClosePathFillStroke();
+                        startDeg -= sweep;
+
+                        // Legend ด้านขวา
+                        float ly = 490 - s * 28;
+                        c1.SetFillColor(palette[s]).RoundRectangle(290, ly, 14, 14, 3).Fill();
+                        doc.ShowTextAligned(new Paragraph(sliceNames[s]).SetFontSize(11), 312, ly + 1, 1, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    }
+                    // เจาะรูตรงกลางให้เป็น Donut Chart
+                    c1.SetFillColor(ColorConstants.WHITE).Circle(cx, cy, innerR).Fill();
+                    c1.RestoreState();
+                    doc.ShowTextAligned(new Paragraph("100%").SetFont(bold).SetFontSize(16).SetFontColor(new DeviceRgb(30, 41, 59)), cx, cy - 6, 1, TextAlignment.CENTER, VerticalAlignment.BOTTOM, 0);
+
+                    // ==================== หน้า 2: Line/Area Chart + Bézier & Star + Flowchart ====================
+                    doc.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+                    doc.Add(new Paragraph("บทเรียนที่ 21 (หน้า 2/2): กราฟเส้น+พื้นที่, Bézier Curve, รูปดาว และ Flowchart")
+                        .SetFont(bold).SetFontSize(17).SetFontColor(new DeviceRgb(30, 64, 175)));
+
+                    var page2 = pdf.GetPage(2);
+                    var c2 = new PdfCanvas(page2);
+
+                    // 4. Line & Area Chart (กราฟเส้นพร้อมพื้นที่โปร่งแสงใต้กราฟ)
+                    doc.ShowTextAligned(new Paragraph("4. กราฟเส้นและพื้นที่ใต้กราฟ (Line & Area Chart)").SetFont(bold).SetFontSize(12), 40, 745, 2, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    float lx = 55, ly0 = 620;
+                    float[] ptsY = { 30, 58, 45, 82, 74, 102 };
+                    string[] months = { "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย." };
+                    c2.SaveState();
+                    c2.SetStrokeColor(ColorConstants.GRAY).SetLineWidth(1f)
+                      .MoveTo(lx, ly0).LineTo(lx + 475, ly0)
+                      .MoveTo(lx, ly0).LineTo(lx, ly0 + 115).Stroke();
+
+                    // พื้นที่โปร่งแสงใต้กราฟ
+                    c2.SaveState().SetExtGState(new PdfExtGState().SetFillOpacity(0.20f))
+                      .SetFillColor(new DeviceRgb(37, 99, 235)).MoveTo(lx + 20, ly0);
+                    for (int i = 0; i < ptsY.Length; i++)
+                        c2.LineTo(lx + 20 + i * 86, ly0 + ptsY[i]);
+                    c2.LineTo(lx + 20 + (ptsY.Length - 1) * 86, ly0).ClosePath().Fill().RestoreState();
+
+                    // เส้นกราฟ + จุด Data Points
+                    c2.SetStrokeColor(new DeviceRgb(37, 99, 235)).SetLineWidth(2.2f);
+                    for (int i = 0; i < ptsY.Length; i++)
+                    {
+                        float px = lx + 20 + i * 86, py = ly0 + ptsY[i];
+                        if (i == 0) c2.MoveTo(px, py); else c2.LineTo(px, py);
+                    }
+                    c2.Stroke();
+                    for (int i = 0; i < ptsY.Length; i++)
+                    {
+                        float px = lx + 20 + i * 86, py = ly0 + ptsY[i];
+                        c2.SetFillColor(ColorConstants.WHITE).SetStrokeColor(new DeviceRgb(37, 99, 235)).SetLineWidth(2f).Circle(px, py, 4.5f).FillStroke();
+                        doc.ShowTextAligned(new Paragraph(months[i]).SetFontSize(9.5f), px, ly0 - 14, 2, TextAlignment.CENTER, VerticalAlignment.BOTTOM, 0);
+                    }
+                    c2.RestoreState();
+
+                    // 5. Cubic Bézier Curve (CurveTo) & 5-Pointed Star (Polygon)
+                    doc.ShowTextAligned(new Paragraph("5. เส้นโค้ง Bézier (CurveTo) และรูปดาว 5 แฉก (Polygon)").SetFont(bold).SetFontSize(12), 40, 560, 2, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    c2.SaveState()
+                      .SetStrokeColor(new DeviceRgb(14, 165, 233)).SetLineWidth(3f)
+                      .MoveTo(45, 480).CurveTo(115, 550, 185, 410, 265, 480).Stroke()
+                      .SetStrokeColor(new DeviceRgb(139, 92, 246)).SetLineWidth(2f).SetLineDash(4, 3)
+                      .MoveTo(45, 465).CurveTo(115, 535, 185, 395, 265, 465).Stroke()
+                      .RestoreState();
+
+                    // รูปดาว 5 แฉก
+                    float sx = 400, sy = 480, rOut = 48, rIn = 20;
+                    c2.SaveState().SetFillColor(new DeviceRgb(250, 204, 21)).SetStrokeColor(new DeviceRgb(202, 138, 4)).SetLineWidth(1.8f);
+                    for (int i = 0; i < 10; i++)
+                    {
+                        double rad = (90 + i * 36) * Math.PI / 180.0;
+                        float r = (i % 2 == 0) ? rOut : rIn;
+                        float px = sx + (float)(r * Math.Cos(rad));
+                        float py = sy + (float)(r * Math.Sin(rad));
+                        if (i == 0) c2.MoveTo(px, py); else c2.LineTo(px, py);
+                    }
+                    c2.ClosePathFillStroke().RestoreState();
+
+                    // 6. Flowchart Diagram (กล่อง 3 ขั้นตอน + ลูกศร Vector)
+                    doc.ShowTextAligned(new Paragraph("6. ผังงาน Flowchart พร้อมลูกศรเชื่อมต่อ").SetFont(bold).SetFontSize(12), 40, 385, 2, TextAlignment.LEFT, VerticalAlignment.BOTTOM, 0);
+                    string[] flowSteps = { "1. รับข้อมูล JSON", "2. สร้างไฟล์ PDF", "3. ลงนาม .p12" };
+                    DeviceRgb[] flowColors = { new DeviceRgb(219, 234, 254), new DeviceRgb(220, 252, 231), new DeviceRgb(243, 232, 255) };
+                    DeviceRgb[] flowBorders = { new DeviceRgb(37, 99, 235), new DeviceRgb(22, 163, 74), new DeviceRgb(147, 51, 234) };
+
+                    c2.SaveState();
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float fx = 45 + i * 180, fy = 310, fw = 140, fh = 52;
+                        c2.SetFillColor(flowColors[i]).SetStrokeColor(flowBorders[i]).SetLineWidth(1.5f)
+                          .RoundRectangle(fx, fy, fw, fh, 8).FillStroke();
+                        doc.ShowTextAligned(new Paragraph(flowSteps[i]).SetFont(bold).SetFontSize(11), fx + fw / 2, fy + 20, 2, TextAlignment.CENTER, VerticalAlignment.BOTTOM, 0);
+
+                        if (i < 2)
+                        {
+                            float ax1 = fx + fw + 3, ax2 = fx + 177, ay = fy + fh / 2;
+                            c2.SetStrokeColor(ColorConstants.DARK_GRAY).SetLineWidth(1.6f).MoveTo(ax1, ay).LineTo(ax2 - 7, ay).Stroke();
+                            c2.SetFillColor(ColorConstants.DARK_GRAY).MoveTo(ax2, ay).LineTo(ax2 - 9, ay + 5).LineTo(ax2 - 9, ay - 5).ClosePath().Fill();
+                        }
+                    }
+                    c2.RestoreState();
                 }
                 return ms.ToArray();
                 """,
