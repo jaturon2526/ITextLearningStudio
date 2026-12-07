@@ -27,12 +27,18 @@ description: Project architecture, iText Core 7.2.6 (.NET) invariants, Roslyn sc
 - **Watermarks (Over vs Behind):** Use `page.NewContentStreamAfter()` for foreground watermarks and `page.NewContentStreamBefore()` for background watermarks behind text/boxes.
 - **Bookmarks / Outlines (`PdfOutline`):** Call `pdf.GetCatalog().SetPageMode(PdfName.UseOutlines)` so PDF viewers open the Bookmark sidebar automatically. Note that `PdfOutline.SetStyle(...)` returns `void` in iText 7.2.6 (cannot chain `.SetColor(...)` on the same statement).
 - **Fixed Bottom DIV Overflow (Pay-In Slips):** Before placing a bottom-pinned `Div` on the last page, check remaining height via `doc.GetRenderer().GetCurrentArea().GetBBox().GetHeight()` and add `new AreaBreak(AreaBreakType.NEXT_PAGE)` if space is insufficient; for every-page bottom boxes, reserve space via `doc.SetBottomMargin(...)`.
+- **Icons / Symbols (No Color Emojis):** `Sarabun-*.ttf` does not contain color emoji glyphs (`✅`, `❌`, `✂`, `📎`), which render as `☐` boxes. Use `PdfFontFactory.CreateFont(StandardFonts.ZAPFDINGBATS)` (`"4"` = ✔, `"8"` = ✘, `"\""` = ✂) with `SetFontColor(...)` or styled inline text badges instead.
+- **Watermark `NewContentStreamAfter()` & `immediateFlush`:** When drawing a foreground overlay directly after `doc.Add(...)`, use default `new Document(pdf, PageSize.A4)` (`immediateFlush = true`) or call `doc.Flush()` before `NewContentStreamAfter()`; otherwise `Document` flushes queued elements at `Close()` on top of the watermark.
+- **PDF/A-3b (`PdfADocument`):** Use `SampleIccProfilePath` (`Assets/Color/sRGB.icc`) in `PdfOutputIntent`, embed all fonts, set `PdfName.AFRelationship` to `new PdfName("Data")`, and attach XML via `pdf.AddAssociatedFile(...)`.
+- **Annotations (`PdfTextAnnotation`):** Call `.SetOpen(true)` **before** `.SetColor()` / `.SetTitle()` / `.SetContents()` (those setters return base `PdfAnnotation`).
+- **Visual Alignment & Rounded Cards:** Align AcroForm labels using `VerticalAlignment.MIDDLE` at `rectY + rectH / 2`. When drawing a colored header bar inside a `RoundRectangle` card (e.g. Custom Layer2 Signature), clip to the rounded path (`.RoundRectangle(...).Clip().EndPath()`) before filling the header bar so sharp corners do not poke out.
 
 ## Roslyn C# Script Rules (`CurriculumRepository.cs` & `RoslynRunnerService.cs`)
 - **No Top-Level `using var`:** Roslyn C# Scripting rejects top-level `using var x = ...;` with `CS1002: ; expected`. Use `var ms = new MemoryStream();` or block-scoped `using (var x = ...) { ... }` in all lesson, quiz starter, and solution scripts.
 - Every runnable script must return `byte[]` (e.g. `return ms.ToArray();`).
-- Available globals from `PdfScriptGlobals`: `CreateThaiFont()`, `CreateThaiBoldFont()`, `CreateThaiItalicFont()`, `CreateThaiBoldItalicFont()`, `FontRegularPath`, `SampleLogoPath`, `SampleSignaturePath`, `DemoP12Path`, `DemoP12Password`, `GetActiveP12Bytes()`, `GetActiveP12Password()`.
+- Available globals from `PdfScriptGlobals`: `CreateThaiFont()`, `CreateThaiBoldFont()`, `CreateThaiItalicFont()`, `CreateThaiBoldItalicFont()`, `FontRegularPath`, `SampleLogoPath`, `SampleSignaturePath`, `SampleIccProfilePath`, `DemoP12Path`, `DemoP12Password`, `GetActiveP12Bytes()`, `GetActiveP12Password()`.
 - **Avoid `Path` Ambiguity:** In `RoslynRunnerService.cs` and scripts, qualify `System.IO.Path` when `iText.Kernel.Geom` is imported (because `iText.Kernel.Geom.Path` exists).
+- **No Nested Raw String Literals:** Never nest `"""` inside `SampleCode: """ ... """` in `CurriculumRepository.cs` (causes `CS9000`); use standard string concatenation for embedded SVG/XML inside sample scripts.
 
 ## Frontend Conventions (`wwwroot/`)
 - Maintain the 2-column layout: Left Sidebar (`บทเรียนหลัก`, `แบบทดสอบ`, `เฉลย`) + Right Split Playground (Editor + Live PDF Preview `<iframe>`).
