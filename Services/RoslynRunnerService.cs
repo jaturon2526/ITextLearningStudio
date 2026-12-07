@@ -9,7 +9,9 @@ using iText.Kernel.Font;
 using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
 using iText.Layout;
+using iText.Pdfa;
 using iText.Signatures;
+using iText.Svg.Converter;
 using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
 using Org.BouncyCastle.Pkcs;
@@ -24,6 +26,7 @@ public class PdfScriptGlobals
     public string FontBoldItalicPath { get; init; } = string.Empty;
     public string SampleLogoPath { get; init; } = string.Empty;
     public string SampleSignaturePath { get; init; } = string.Empty;
+    public string SampleIccProfilePath { get; init; } = string.Empty;
     public string DemoP12Path { get; init; } = string.Empty;
     public string DemoP12Password { get; init; } = "123456";
     public byte[]? CustomP12Bytes { get; init; }
@@ -54,6 +57,7 @@ public class RoslynRunnerService
     private readonly CertGeneratorService _certs;
     private readonly string _sampleLogoPath;
     private readonly string _sampleSignaturePath;
+    private readonly string _sampleIccProfilePath;
     private readonly ScriptOptions _scriptOptions;
 
     public RoslynRunnerService(FontService fonts, CertGeneratorService certs, IWebHostEnvironment env)
@@ -62,6 +66,7 @@ public class RoslynRunnerService
         _certs = certs;
         _sampleLogoPath = System.IO.Path.Combine(env.ContentRootPath, "Assets", "Images", "logo.png");
         _sampleSignaturePath = System.IO.Path.Combine(env.ContentRootPath, "Assets", "Images", "signature.png");
+        _sampleIccProfilePath = System.IO.Path.Combine(env.ContentRootPath, "Assets", "Color", "sRGB.icc");
 
         var assemblies = new HashSet<Assembly>
         {
@@ -75,6 +80,8 @@ public class RoslynRunnerService
             typeof(PdfSigner).Assembly,         // itext.sign
             typeof(BarcodeQRCode).Assembly,     // itext.barcodes
             typeof(PdfAcroForm).Assembly,       // itext.forms
+            typeof(SvgConverter).Assembly,      // itext.svg
+            typeof(PdfADocument).Assembly,      // itext.pdfa
             typeof(Pkcs12Store).Assembly,       // BouncyCastle.Crypto
             typeof(PdfScriptGlobals).Assembly
         };
@@ -121,6 +128,7 @@ public class RoslynRunnerService
                 "iText.Kernel.Pdf.Canvas.Parser.Listener",
                 "iText.Kernel.Pdf.Extgstate",
                 "iText.Kernel.Pdf.Filespec",
+                "iText.Kernel.Pdf.Layer",
                 "iText.Kernel.Pdf.Navigation",
                 "iText.Kernel.Pdf.Xobject",
                 "iText.Kernel.Utils",
@@ -128,7 +136,9 @@ public class RoslynRunnerService
                 "iText.Layout.Borders",
                 "iText.Layout.Element",
                 "iText.Layout.Properties",
+                "iText.Pdfa",
                 "iText.Signatures",
+                "iText.Svg.Converter",
                 "Org.BouncyCastle.Crypto",
                 "Org.BouncyCastle.Pkcs",
                 "Org.BouncyCastle.X509"
@@ -149,6 +159,7 @@ public class RoslynRunnerService
             FontBoldItalicPath = _fonts.BoldItalicPath,
             SampleLogoPath = _sampleLogoPath,
             SampleSignaturePath = _sampleSignaturePath,
+            SampleIccProfilePath = _sampleIccProfilePath,
             DemoP12Path = _certs.DemoP12Path,
             DemoP12Password = _certs.DemoP12Password,
             CustomP12Bytes = customP12Bytes,
